@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.2 (lean-token-setup)
+- Plugin README: added four example prompts with what Claude does for each. No behavior change.
+
 ## 0.7.1 (lean-token-setup)
 - Added `PRIVACY.md` (collects nothing; what the skills read and edit locally) and `supportUrl`, `documentationUrl`, `privacyPolicyUrl` in `plugin.json` for the directory listing. Plugin README now states plainly that it contains only skills and what they do to project files. No behavior change.
 
