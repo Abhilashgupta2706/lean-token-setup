@@ -1,8 +1,8 @@
 # lean-token-setup
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Version 0.7.0](https://img.shields.io/badge/version-0.7.0-informational) ![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen) ![Unofficial community project](https://img.shields.io/badge/unofficial-community-lightgrey)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Version 0.7.2](https://img.shields.io/badge/version-0.7.2-informational) ![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen) ![Unofficial community project](https://img.shields.io/badge/unofficial-community-lightgrey)
 
-[What it does](#what-it-does) | [What we measured](#what-we-measured) | [Install](#install) | [Docs](#docs) | [Share your results](#share-your-results) | [Contributing](CONTRIBUTING.md)
+[What it does](#what-it-does) | [What we measured](#what-we-measured) | [Install](#install) | [Docs](#docs) | [Share your results](#share-your-results) | [Contributing](CONTRIBUTING.md) | [Privacy](PRIVACY.md)
 
 ## What it does
 
@@ -30,6 +30,7 @@ Not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are tra
 - **[docs/FAQ.md](docs/FAQ.md)**: common questions and doubts, with honest answers.
 - **[benchmark/RESULTS.md](benchmark/RESULTS.md)**: the one real measurement so far, with its limits.
 - **[benchmark/](benchmark/README.md)**: protocol and scripts to measure your own savings.
+- **[PRIVACY.md](PRIVACY.md)**: what the plugins collect (nothing) and what the skills read and edit locally.
 - **[CHANGELOG.md](CHANGELOG.md)**
 
 ## Install
