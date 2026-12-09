@@ -24,19 +24,31 @@ Per project. It uses `--scope local`, which writes `.claude/settings.local.json`
 No. It only disables plugins locally and can re-enable them. It never edits user-wide or managed settings and never touches `lean-token-setup` itself.
 
 **Does this actually save tokens?**
-Unproven. No savings figure is claimed. Measure with `/context` before and after, a few similar sessions of `/cost` or usage, or the `benchmark/` scripts (not yet run end to end by the author).
+It depends on what you do. In one measured project (details and limits in `benchmark/RESULTS.md`): no detectable change on a plain prompt, none from trimming three plugins (`CLAUDE.md` was left alone because it was already tiny), about 60% lower cost on a read-only fan-out that used the Haiku `explorer`, and about 30% lower on a subagent-heavy task with an Opus main model and the env var set. Small samples, one project. Measure your own with `benchmark/`.
 
 **My `CLAUDE.md` is already small. Is there any point?**
-The `CLAUDE.md` part then saves little. Check `/context`: in one tested project the memory files were about 0.2% of the window, and MCP tools and skills were far larger. In that case the plugin trimming and MCP review matter more.
+For that part, no, and the skill now leaves a short file (about 50 lines or fewer) alone. In the tested project the memory files were 0.7k tokens, and MCP tools and skills were far larger. The value there came from subagent routing, not from the file.
 
 **Why are MCP connectors not handled?**
 They are separate from plugins and are configured differently depending on where they were added. The skills report them but do not change them. Use `claude mcp list` and `claude mcp get <name>`, and remove or disable servers you do not need for the project. Check the current docs for the exact steps for your setup.
+
+**Why did trimming plugins barely change anything?**
+Because the plugins we disabled cost about 1k tokens against roughly 80k of fixed overhead, and the skills row in `/context` did not move. Plugin trimming matters mostly when you have many large plugins you never use. MCP connectors, which are bigger, are outside this tool.
+
+**Does it help a normal chat without subagents?**
+Little. A plain prompt measured the same before and after within noise. The savings we saw were on tasks that spawn subagents.
+
+**Why do I have to name the `explorer` agent?**
+In our runs the model used it in 2 of 3 unprompted runs and 3 of 3 when asked by name. The delegation template and `CLAUDE.md` template say to name it.
+
+**What does `/lean-token-setup:help` do?**
+Prints what each command does and how to check it. It is marked so its description does not load into context (the plugin inspector estimated about 20 tokens always-on for it).
 
 **Will cheaper subagent models make results worse?**
 Possibly, for work that needs real reasoning (hard debugging, architecture). Haiku and Sonnet suit searching and mechanical edits. Switch an agent's `model` to `opus` or `inherit` if quality drops.
 
 **Is the subagent model setting reliable?**
-There are public bug reports about `CLAUDE_CODE_SUBAGENT_MODEL` interacting with a subagent's own `model` field. Verify from a subagent transcript which model ran. `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` overrides per-agent choices and is not set by this repo.
+In one test with an Opus main model it worked: with the variable set, general subagents ran on Sonnet, and with it unset they ran on Opus (2 runs each, with a control). It does nothing if your main model is already Sonnet, agents with their own `model` are unaffected, and the built-in `Explore` agent was not shown to follow it. There are also public bug reports about it interacting with a subagent's own `model` field, so verify which model ran (for example from `modelUsage` in `claude -p --output-format json`). `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` overrides per-agent choices and is not set by this repo.
 
 **Are context tokens the same as my bill or usage limit?**
 No. Fixed context that repeats each turn is often cached and cheaper. Use `/context` to compare configurations, not to compute a bill.

@@ -1,0 +1,69 @@
+# Measured results: one project, one machine
+
+This is the only measurement published so far. It is a single multi-app repository (Angular, Ionic, Node and React app folders), one machine, one Claude Code version (2.1.334), 2 to 3 runs per cell. Treat it as an example of how to measure, not as a promise of your savings.
+
+## How it was run
+
+- Work was done in a **copy** of the repo, never the original.
+- Every run: `claude -p "<task>" --model <sonnet|opus> --output-format json --permission-mode plan --no-session-persistence`, started from the copy, runs one after another. The same flags were used before and after.
+- "Before" = the copy as it was. "After" = the same copy after running `lean-token-setup` and `lean-plugins` (details below).
+- "Prompt tokens" = input + cache read + cache creation, summed over **all models** in `modelUsage`. The top-level `usage` field covers only the main thread and hides subagent work.
+- Cost is taken from the JSON. It moves with cache state (about 15% between identical runs), so compare token totals first. A difference smaller than the spread between baseline runs is not reported as a saving.
+
+## What the setup changed in this project
+
+- `CLAUDE.md` was **not** rewritten. The project file was about 400 tokens (about 0.5% of the fixed prefix), so there was nothing to gain, and the rewrite would have made it longer.
+- Added `.claude/settings.json` with `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` and the three agents (`explorer` on Haiku, `worker` and `reviewer` on Sonnet).
+- Disabled three plugins unrelated to the project, locally. Their always-on cost was about 1.0k tokens, out of about 12.2k for all enabled plugins (figures from `claude plugin details`).
+
+## Fixed overhead (what every prompt pays)
+
+A prompt that just says "OK" sent about **85,000 prompt tokens** before any work. In the baseline that number was repeatable to within 1 token across three runs.
+
+`/context` in a fresh session (rows in thousands of tokens; MCP tools were 7.3k in one session and 22.4k in another with the same setup, for a reason we did not find, so snapshots from different sessions are not comparable to each other):
+
+| Row | Tokens |
+|---|---|
+| System prompt + system tools | about 22k (fixed) |
+| MCP tools + MCP server instructions | about 15k to 30k |
+| Skills | about 9.9k (did not change after disabling three plugins) |
+| Custom agents | 0.4k (our `worker` agent: 41 tokens) |
+| Memory files (all `CLAUDE.md`) | 0.7k |
+| Messages in a brand-new chat | about 17k (startup content; likely hooks and reminders, not verified) |
+
+## Results
+
+| Test | Main model | Before | After | Reading |
+|---|---|---|---|---|
+| 1. Prompt "OK" | Sonnet | $0.224 | $0.212 | No saving shown. After runs varied (80.7k to 87.5k prompt tokens on one-turn runs, one two-turn run at 167k) where the baseline did not. |
+| 3. Describe folder structure | Sonnet | $0.253 | $0.255 | No change. After runs took 3 turns instead of 2. |
+| 4. Read-only subagent fan-out | Sonnet | $0.71 (3 runs, built-in `Explore` agents) | $0.28 in 2 runs, $0.75 in 1 run | 2 of 3 runs used our Haiku `explorer` and cost about 60% less. The third used the built-in agent and cost the same as before. The blended average (-38%) should not be quoted. |
+| 5. Same fan-out | Opus | $1.54 | $1.48 | Inside the baseline spread: no saving. |
+| 6. Same fan-out, naming the `explorer` | Opus | n/a | $0.67 ($0.58 to $0.75) | Haiku ran the explorer work in 3 of 3 runs. Different prompt, so it shows what is possible, not a before/after. |
+| 7. Forced `general-purpose` subagents, env var set vs unset | Opus | unset: $1.68, $1.38 | set: $1.17, $0.98 | With the variable set, Sonnet did about 393k of about 566k prompt tokens; unset, Opus did everything. About 30% cheaper on average. 2 runs per arm; the ranges do not overlap. |
+
+## What this does and does not show
+
+Supported (weakly, small samples):
+- A read-only Haiku `explorer` agent made a read-only fan-out task about 60% cheaper, when it was used. The model chose it in 2 of 3 unprompted runs and 3 of 3 when it was named, so name it in your briefs.
+- `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` moved `general-purpose` subagents from Opus to Sonnet when the main model was Opus (test 7 with a control arm). On a subagent-heavy task that was about 30% cheaper.
+
+Not shown:
+- Any saving from trimming three plugins (expected about 1%, below what these runs can detect). Slimming `CLAUDE.md` was not tried: the file was already tiny.
+- Any saving on tasks without subagents. Test 1 (no subagents) did not change.
+- The env var has no effect when the main model is already Sonnet (test 4 baseline, where subagents inherit Sonnet).
+- Effects of the terse working rules, the turn caps, or `lean-plugins` on answer quality. Not tested.
+- Behavior of the built-in `Explore` agent with the variable set: not established (test 5 recorded no subagents after the setup).
+
+## Quality and confounds
+
+- All answers gave the same versions and dependency counts before and after (15 subagent-test runs checked).
+- One side detail (a pinned Node version in a file the question did not ask about) was reported by 3 of 3 baseline Opus runs and by none of the 6 later Opus runs. The cause is unknown; it may reflect the narrower `explorer` brief. Cheaper does not always mean equally thorough.
+- A memory plugin that injects saved notes at session start was enabled. The baseline runs wrote to it and the later runs read from it, so the two phases were not perfectly isolated. Some answers cited an "earlier note".
+- `subagent_stats` in the JSON reported 0 subagents in several runs where subagents clearly ran, and `duration_ms` excluded background subagent time. Do not rely on either; use `modelUsage` and token totals.
+- That the Haiku usage came from our `explorer` agent is inferred from the model usage and the agent's own `model: haiku`; transcripts were not kept, so the agent type was not confirmed directly.
+- Opus runs of the fan-out task cost about $1.5 each, against about $0.22 for the "OK" prompt on Sonnet.
+
+## Reproduce it on your project
+
+See `README.md` in this folder. Send a pull request with your own numbers, your Claude Code version and your repo size.

@@ -1,23 +1,32 @@
 # Benchmark protocol
 
-Goal: measure whether the setup actually reduces usage on YOUR repo. No result is
-claimed in this repository until someone has run this and published numbers.
+Goal: measure on YOUR repo whether the setup reduces usage. One published example is in [RESULTS.md](RESULTS.md); it is small and may not match your project.
 
-1. Pick a repo you know. Commit or stash everything so each run starts clean.
-2. **Baseline:** without this plugin's changes, run `bash run.sh baseline 3`.
-3. `git checkout .` (and delete files created by the runs) so the repo is identical.
-4. Apply the setup (run the skill, or copy `../templates/`), restart Claude Code.
-5. **Lean:** run `bash run.sh lean 3`.
-6. Compare `bash summarize.sh baseline` and `bash summarize.sh lean`.
-7. Also read a few outputs from both: cheaper is not better if the work got worse.
+## Rules that matter (learned the hard way)
 
-Notes: same model for the main session in both runs; same tasks; same machine.
-Subscription plans may not report dollar cost the same way as API usage, so
-compare token counts too. Edit `tasks.txt` to match your own work. The scripts
-need `claude` on your PATH and `jq` for summaries, and were not run end-to-end by
-the author yet, so check the first output line before trusting the numbers.
+1. **Work in a copy** of the repo, not the original. The runs are read-only, but you will also apply the setup to the copy.
+2. **Same flags and model in both phases.** `run.sh` fixes the flags: `claude -p --output-format json --permission-mode plan --no-session-persistence`.
+3. **Compare token totals across all models**, not the top-level `usage` field and not wall-clock time (both hide subagent work). `summarize.sh` does this from `modelUsage`.
+4. **Know your noise.** Run the baseline 3 times first. A difference smaller than the spread between those runs is not a saving. Prompt tokens for a simple task are usually very repeatable; cost is not (cache state).
+5. **Group runs by shape.** Models sometimes pick different subagents or take a different number of turns on identical prompts. Averaging two shapes together gives a number nobody will see.
+6. **Test the main model you actually use.** The subagent-model setting only matters when your main model is more expensive than the model it routes to (for example Opus main, Sonnet subagents). Run an Opus phase if that is your setup, and expect it to cost roughly $1.5 per subagent-heavy run.
+7. **Beware memory and hook plugins.** A plugin that records or injects notes changes later runs. Note it in your results, or disable it in the copy for both phases.
+8. Read a few answers from both phases. Cheaper is not better if the work got worse.
 
-Results table (fill in and send a PR):
+## Steps
 
-| Date | Claude Code version | Repo size | Baseline tokens | Lean tokens | Quality notes |
-|------|---------------------|-----------|-----------------|-------------|---------------|
+1. Make a copy of the repo and `cd` into it.
+2. **Baseline:** `bash /path/to/benchmark/run.sh baseline 3 sonnet` (add a second phase with `opus` if relevant).
+3. Apply the setup in the copy (run the skills), reload, start a new chat.
+4. **After:** `bash /path/to/benchmark/run.sh lean 3 sonnet` (same count and model).
+5. Compare: `bash summarize.sh baseline` and `bash summarize.sh lean`. Needs `jq`.
+6. To check the model routing, look at the models listed per run in the summary: with the setting working and an Opus main model, a Sonnet entry should appear for subagent tasks.
+
+`tasks.txt` is read-only on purpose (plan mode blocks edits). Lines starting with `#` are skipped; lines starting with `[after-only]` run only in non-baseline phases because they use the agents the setup creates. Edit the tasks to match your own work.
+
+`summarize.sh` was checked against real result files from the published run (it reproduces the token totals reported there). `run.sh` was tested only with a stand-in `claude` command; the published numbers came from an equivalent runner with the same flags, not from this script. Check the first output file before trusting a long batch.
+
+## Your results (send a PR)
+
+| Date | Claude Code version | Repo size | Main model | Baseline prompt tokens | After prompt tokens | Spread in baseline | Quality notes |
+|------|---------------------|-----------|------------|------------------------|---------------------|--------------------|---------------|

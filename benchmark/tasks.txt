@@ -1,5 +1,5 @@
+# One task per line. Read-only on purpose (runs use --permission-mode plan).
 Find where configuration is loaded in this repo and summarize it in 10 bullets. Do not edit anything.
-List every TODO comment in this repo with file and line.
-Add a unit test for the smallest pure function you can find, and run it.
-Rename one clearly local variable to a clearer name and run the project's tests.
-Review the last commit for bugs and list concrete risks.
+List every TODO comment in this repo with file and line. Do not edit anything.
+Use the Agent tool to launch one general-purpose subagent per top-level source folder. Each reads that folder's dependency manifest (package.json, pyproject.toml or similar) and reports its main framework and dependency count. Then give one combined table. Do not edit anything.
+[after-only] Use the explorer agent, one per top-level source folder, to read that folder's dependency manifest (package.json, pyproject.toml or similar) and report its main framework and dependency count. Then give one combined table. Do not edit anything.

@@ -18,7 +18,7 @@ claude plugin marketplace add Abhilashgupta2706/lean-token-setup
 claude plugin install lean-token-setup@lean-token-tools
 ```
 
-Start a new chat. Type `/` and look for `lean-token-setup:lean-token-setup` and `lean-token-setup:lean-plugins`.
+Start a new chat. Type `/` and look for `lean-token-setup:lean-token-setup`, `lean-token-setup:lean-plugins` and `lean-token-setup:help` (the last one prints what every command does).
 
 ## 2. Update later
 
@@ -36,7 +36,8 @@ In the project, run `/lean-token-setup:lean-token-setup`. It will:
 - audit `CLAUDE.md`, `.claude/settings.json` and `.claude/agents/`, and report sizes;
 - back up anything it will change (`.bak`);
 - show a keep / drop / move list and **wait for your yes**;
-- write a short `CLAUDE.md`, set `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` in project settings, and add `explorer` (Haiku), `worker` and `reviewer` (Sonnet) agents with turn caps;
+- leave a short `CLAUDE.md` (about 50 lines or fewer) alone, or rewrite a long one after your yes (the working rules are offered as optional);
+- set `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` in project settings, and add `explorer` (Haiku), `worker` and `reviewer` (Sonnet) agents with turn caps;
 - report other always-on overhead (plugins, MCP servers, skills) without changing it.
 
 It is safe to re-run. If everything is already in place it changes nothing.
@@ -54,7 +55,7 @@ To change one later, just say "enable X here" or "disable X here".
 | Files exist | Look for `CLAUDE.md` (root), `.claude/settings.json`, `.claude/agents/{explorer,worker,reviewer}.md` | All present |
 | Settings key | Open `.claude/settings.json` | `env` contains `CLAUDE_CODE_SUBAGENT_MODEL` = `sonnet` |
 | Context | Fresh chat, run `/context`, compare with your baseline | Lower Skills / plugin lines; MCP unchanged until you trim connectors |
-| Subagent model | Ask Claude to use the `explorer` agent on something small, then open the newest subagent transcript and search for `"model"` | Haiku for `explorer` |
+| Subagent model | Ask Claude to "use the explorer agent" (by name) on something small, then open the newest subagent transcript and search for `"model"`. In headless runs, read `modelUsage` in the JSON. | Haiku for `explorer`; with an Opus main model, Sonnet for general subagents |
 | Turn cap | Give an agent an oversized task | It stops with a partial result instead of looping |
 | Real usage | Compare usage over several similar sessions, or run `benchmark/` | A clear, repeatable difference |
 
@@ -74,7 +75,7 @@ There are public bug reports about the subagent model env var interacting with a
 | Messages | Grows as you work. Use `/clear` between unrelated tasks |
 | Main model | Your choice. Opus costs more than Sonnet; switch with `/model` |
 
-In one project we looked at, the memory files were under 1k tokens (0.2% of the window), while MCP tools and skills were roughly half of the always-loaded context. That is one example, not a rule: check your own `/context`.
+In one project we measured, a fresh session had about 22k of fixed system prompt and tools, 15k to 30k of MCP tools and instructions (the MCP row differed by 15k between two sessions with the same setup), about 10k of skills, and under 1k of memory files, plus about 17k of startup content in Messages. That is one example, not a rule: check your own `/context`, and compare sessions only when they started fresh. See `benchmark/RESULTS.md`.
 
 Context size is not the same as billed cost. Repeated fixed context is often cached, so do not convert these numbers directly into a bill or a limit percentage.
 
@@ -95,4 +96,5 @@ Context size is not the same as billed cost. Repeated fixed context is often cac
 
 - Never commit secrets. If `/lean-token-setup:lean-token-setup` or you notice credentials in tracked files, **rotate them first**, then move the new values to environment variables kept in an ignored file. Moving values alone does not remove them from git history.
 - Keep one project `CLAUDE.md` location (root or `.claude/`), not both.
-- Keep `CLAUDE.md` under about 200 lines (Anthropic's guidance); this repo targets under 60.
+- Keep `CLAUDE.md` under about 200 lines (Anthropic's guidance); this repo targets under 60 and leaves files of about 50 lines or fewer alone.
+- Subagent savings show up when you delegate: name the `explorer` agent in your requests, and keep your main model in mind (the env var only helps when the main model is pricier than Sonnet).
