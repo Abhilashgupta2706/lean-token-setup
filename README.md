@@ -10,6 +10,8 @@ A small, unofficial community tool for people who use **Claude Code** and want t
 6. **Reports other always-on overhead** (plugins, MCP servers, skills) for you to decide on. It never changes them itself.
 7. **Prompts a before/after `/context` check** so you can see the change.
 
+**Second skill: `lean-plugins`** (per-project plugin profile). It lists your installed plugins with their token cost, proposes which to disable for the current project, and applies it with project-local scope so other projects are untouched. You can say "enable X here" or "disable X here" at any time, and it can check for plugin updates (it always asks first). Limits: changes take effect after `/reload-plugins` or a restart (a plugin cannot be hot-loaded mid-session), and background auto-update is a Claude Code setting that you control, not this repo. Run it with `/lean-token-setup:lean-plugins`.
+
 Not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.
 
 ## Install
@@ -35,7 +37,7 @@ Copy files from `templates/`: `CLAUDE.md` into your project root, `agents/*.md` 
 
 ## Why the design is "installer skill + tiny files"
 
-A `CLAUDE.md` is always in context. A skill only adds its name and description until you invoke it. So the skill does the one-time work and the files it leaves behind stay small. Claude Code's own plugin inspector reported an earlier version of this plugin at about 56 tokens always-on and about 1.2k tokens when invoked (an estimate from the tool, not a billing figure; v0.2.0 is slightly larger when invoked).
+A `CLAUDE.md` is always in context. A skill only adds its name and description until you invoke it. So the skill does the one-time work and the files it leaves behind stay small. Claude Code's own plugin inspector reported an earlier version of this plugin at about 56 tokens always-on and about 1.2k tokens when invoked (an estimate from the tool, not a billing figure; later versions are slightly larger).
 
 ## What is NOT proven
 
@@ -44,7 +46,8 @@ A `CLAUDE.md` is always in context. A skill only adds its name and description u
 - **The subagent env var has had bug reports** when combined with a subagent's own `model` field. After setup, check a subagent transcript to confirm which model ran.
 - **Rules in `CLAUDE.md` are advice**, and the model may ignore them. `maxTurns` and the model setting are enforced by the tool.
 - **Path-scoped rules syntax can change.** The skill tells the model to check the current docs before writing them.
-- Tested against Claude Code 2.1.340 (plugin validation and local install only). Settings and field names change between versions; check the current docs.
+- **`lean-plugins` relevance judgments can be wrong.** It decides from plugin descriptions and project file names, defaults to keep when unsure, and never applies anything without your approval.
+- Tested against Claude Code 2.1.340 (plugin validation, local install, and the project-local `plugin disable` command only). Settings and field names change between versions; check the current docs.
 
 ## Credits
 
