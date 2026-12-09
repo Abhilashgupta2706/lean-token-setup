@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.1 (lean-token-setup)
+- Added `PRIVACY.md` (collects nothing; what the skills read and edit locally) and `supportUrl`, `documentationUrl`, `privacyPolicyUrl` in `plugin.json` for the directory listing. Plugin README now states plainly that it contains only skills and what they do to project files. No behavior change.
+
 ## 0.7.0
 - Moved `/lean-token-setup:usage` into a separate plugin, `lean-token-usage` (command `/lean-token-usage:usage`, version 0.1.0). The directory refuses plugins that contain scripts unless the publisher is a Verified organization, and the usage report needs one. `lean-token-setup` itself now contains only skills, so it can be submitted to the directory. Existing users of the usage command: `claude plugin install lean-token-usage@lean-token-tools`.
 - Help text, README, guide and FAQ updated to match.

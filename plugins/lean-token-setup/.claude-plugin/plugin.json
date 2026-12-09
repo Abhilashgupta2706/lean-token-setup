@@ -1,7 +1,7 @@
 {
   "name": "lean-token-setup",
   "description": "One-time project setup that audits and slims CLAUDE.md, routes subagents to cheaper models with turn caps, and adds terse coding rules to cut token use.",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "author": {
     "name": "Abhilash Gupta"
   },
@@ -15,5 +15,8 @@
     "context"
   ],
   "homepage": "https://github.com/Abhilashgupta2706/lean-token-setup",
-  "repository": "https://github.com/Abhilashgupta2706/lean-token-setup"
+  "repository": "https://github.com/Abhilashgupta2706/lean-token-setup",
+  "privacyPolicyUrl": "https://github.com/Abhilashgupta2706/lean-token-setup/blob/main/PRIVACY.md",
+  "supportUrl": "https://github.com/Abhilashgupta2706/lean-token-setup/issues",
+  "documentationUrl": "https://github.com/Abhilashgupta2706/lean-token-setup/blob/main/docs/GUIDE.md"
 }
