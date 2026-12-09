@@ -2,17 +2,17 @@
 
 A small, unofficial community tool for people who use **Claude Code** and want to spend fewer tokens. It is a skill (packaged as a plugin) that sets up a project once:
 
-1. **Audits and slims `CLAUDE.md`.** That file is loaded every session, so size costs you every time. The skill backs up your file, sorts lines into keep / drop / move-to-docs, and only rewrites after you approve.
-2. **Routes subagents to cheaper models.** Sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` in project settings.
-3. **Adds three worker subagents with turn caps** (`explorer` on Haiku, `worker` and `reviewer` on Sonnet, each with `maxTurns`).
-4. **Adds a terse rule set** (think first, keep it simple, surgical changes, verify) and a delegation brief template.
+1. **Audits `CLAUDE.md`.** That file is loaded every session, so size costs you every time. The skill backs up your file, sorts lines into keep / drop / move-to-docs, and only rewrites after you approve. If the file is already short (about 50 lines or fewer) it leaves it alone: in our test it was about 400 tokens, under 1% of the context.
+2. **Routes subagents to a cheaper model.** Sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` in project settings. Measured once with Opus as the main model: general subagents moved to Sonnet and a subagent-heavy task cost about 30% less (2 runs per arm). It does nothing if your main model is already Sonnet.
+3. **Adds three worker subagents with turn caps** (`explorer` on Haiku, `worker` and `reviewer` on Sonnet, each with `maxTurns`). In a read-only fan-out test, runs that used the Haiku `explorer` cost about 60% less. The model used it reliably only when told to by name, so name it in your requests.
+4. **Offers a terse rule set** (think first, keep it simple, surgical changes, verify) and a delegation brief template. The rules add a little to every session and their effect on quality was not measured, so they are optional.
 5. **Splits rules by area** when the repo has distinct parts (e.g. `frontend/` and `server/`): subfolder `CLAUDE.md` files and path-scoped rules load only when relevant.
 6. **Reports other always-on overhead** (plugins, MCP servers, skills) for you to decide on. It never changes them itself.
 7. **Prompts a before/after `/context` check** so you can see the change.
 
 **Second skill: `lean-plugins`** (per-project plugin profile). It lists your installed plugins with their token cost, proposes which to disable for the current project, and applies it with project-local scope so other projects are untouched. You can say "enable X here" or "disable X here" at any time, and it can check for plugin updates (it always asks first). Limits: changes take effect after `/reload-plugins` or a restart (a plugin cannot be hot-loaded mid-session), and background auto-update is a Claude Code setting that you control, not this repo. Run it with `/lean-token-setup:lean-plugins`.
 
-**Help: `/lean-token-setup:help`** prints what every command does and how it helps. It is marked so its description stays out of context; the plugin inspector estimates about 20 tokens always-on for it.
+**Help: `/lean-token-setup:help`** prints what every command does and how it helps. It is marked so its description does not load into context.
 
 Not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.
 
@@ -20,6 +20,7 @@ Not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are tra
 
 - **[docs/GUIDE.md](docs/GUIDE.md)**: step-by-step setup, how to check it worked, what to check, scope, undo.
 - **[docs/FAQ.md](docs/FAQ.md)**: common questions and doubts, with honest answers.
+- **[benchmark/RESULTS.md](benchmark/RESULTS.md)**: the one real measurement so far, with its limits.
 - **[benchmark/](benchmark/README.md)**: protocol and scripts to measure your own savings.
 - **[CHANGELOG.md](CHANGELOG.md)**
 
@@ -46,17 +47,31 @@ Copy files from `templates/`: `CLAUDE.md` into your project root, `agents/*.md` 
 
 ## Why the design is "installer skill + tiny files"
 
-A `CLAUDE.md` is always in context. A skill only adds its name and description until you invoke it. So the skill does the one-time work and the files it leaves behind stay small. Claude Code's own plugin inspector reported an earlier version of this plugin at about 56 tokens always-on and about 1.2k tokens when invoked (an estimate from the tool, not a billing figure; later versions are slightly larger).
+A `CLAUDE.md` is always in context. A skill only adds its name and description until you invoke it. So the skill does the one-time work and the files it leaves behind stay small. Claude Code's own plugin inspector reported an earlier version of this plugin at about 56 tokens always-on and about 1.2k tokens when invoked; the help skill about 20 tokens always-on (estimates from the tool, not billing figures; later versions are slightly larger).
+
+## What we measured
+
+One project, one machine, 2 to 3 runs per cell (full table and caveats: [benchmark/RESULTS.md](benchmark/RESULTS.md)):
+
+| What | Result |
+|---|---|
+| Plain prompt, no subagents | No detectable change. Everything the plugin adds or trims is tiny next to the ~85k tokens of fixed overhead. |
+| Trimming three plugins | No detectable saving here (expected about 1%). `CLAUDE.md` was left alone because all instruction files together were 0.7k tokens. |
+| Read-only fan-out using the Haiku `explorer` | About 60% cheaper when it was used (2 of 3 runs unprompted, 3 of 3 when named). One side detail was missed that earlier runs caught. |
+| Opus main + subagent env var | About 30% cheaper on a subagent-heavy task; Sonnet only appeared when the variable was set (control arm run). |
+
+So in this test the benefit came from **routing subagent work**, not from shrinking the always-on files, and only on tasks that use subagents. Your numbers will differ.
 
 ## What is NOT proven
 
-- **No savings number is claimed.** Nobody has measured it here yet. `benchmark/` has a protocol and scripts so you can measure on your own repo; please send a PR with your results.
+- **No general savings number.** The figures above come from one project and small samples. `benchmark/` has a protocol and scripts so you can measure your own repo; please send a PR with your results.
+- **The biggest fixed costs are outside this tool:** system tools (~18k) and MCP tools and instructions (15k to 30k in our sessions). `lean-plugins` does not change MCP connectors or personal skills.
 - **Cheaper models can do worse work.** Haiku/Sonnet subagents are fine for searching and mechanical edits, but switch an agent's `model` to `opus` or `inherit` if it needs real reasoning.
-- **The subagent env var has had bug reports** when combined with a subagent's own `model` field. After setup, check a subagent transcript to confirm which model ran.
+- **The subagent env var has had bug reports** when combined with a subagent's own `model` field, and it did nothing for the built-in `Explore` agent in our runs (not established either way). Confirm which model ran, for example from `modelUsage` in `claude -p --output-format json`.
 - **Rules in `CLAUDE.md` are advice**, and the model may ignore them. `maxTurns` and the model setting are enforced by the tool.
 - **Path-scoped rules syntax can change.** The skill tells the model to check the current docs before writing them.
 - **`lean-plugins` relevance judgments can be wrong.** It decides from plugin descriptions and project file names, defaults to keep when unsure, and never applies anything without your approval.
-- Tested against Claude Code 2.1.340 (plugin validation, local install, and the project-local `plugin disable` command only). Settings and field names change between versions; check the current docs.
+- Plugin validation, local install and the project-local `plugin disable` command were tested on Claude Code 2.1.340; the benchmark ran on 2.1.334. Settings and field names change between versions; check the current docs.
 
 ## Credits
 

@@ -20,6 +20,8 @@ Slash commands are run by the user, not by you. Ask them to run `/context` in a 
 5. Show the user the KEEP/DROP/MOVE summary and wait for a yes before rewriting.
 
 ## Step 2: Rewrite CLAUDE.md (target: under 60 lines)
+**Gate: if the existing CLAUDE.md is already short (about 50 lines or fewer), do NOT rewrite it.** In measured use a small file was under 1% of the fixed context, and a rewrite that adds the blocks below makes it longer. Report its size, offer to add only project facts that are missing, and offer the working rules and token rules below as optional: they add roughly 150 tokens to every session, and their effect on answer quality was not measured. Skip the rest of this step unless the user says yes.
+
 - Project facts (kept from the audit): stack, run/test/build commands, key paths.
 - Working rules, exactly these, terse:
   1. Think first: state assumptions and trade-offs; ask if the request is ambiguous. Do not guess.
@@ -28,7 +30,7 @@ Slash commands are run by the user, not by you. Ask them to run `/context` in a 
   4. Verify: define a check (test or command) and loop until it passes. Report what was actually run.
 - Token rules:
   - Do not re-read files already in context. Use Grep/Glob before opening whole files.
-  - Delegate searching, reading and mechanical edits to subagents; keep planning and judgment in the main thread.
+  - Delegate read-only searching and reading to the `explorer` subagent by name (it was used reliably only when named), and mechanical edits to `worker`; keep planning and judgment in the main thread.
   - Keep replies short; no recap of steps.
 
 ## Step 2b: Split by area (only if the repo has distinct areas, e.g. frontend/ and server/)
@@ -47,7 +49,7 @@ Merge into `./.claude/settings.json` (do not overwrite existing keys):
 ```json
 { "env": { "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet" } }
 ```
-This is the default for subagents that do not set their own model. Do NOT set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` unless the user asks, because it overrides per-agent choices. The main session model is separate (the user can use Opus for planning via /model). Tell the user to verify after restart by checking a subagent transcript: there are public bug reports about this variable interacting with a subagent's `model` field, so do not assume it works.
+This is the default for subagents that do not set their own model. Measured once (Claude Code 2.1.334, Opus as main model, one project, 2 runs per arm): with it set, three `general-purpose` subagents ran on Sonnet and the task cost about 30% less; with it unset they ran on Opus. It does nothing when the main model is already Sonnet, and agents that set their own `model` (like `explorer`) are unaffected. How the built-in `Explore` agent responds was not established. Do NOT set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` unless the user asks, because it overrides per-agent choices. The main session model is separate (the user can use Opus for planning via /model). Tell the user to verify rather than assume: in `claude -p --output-format json` runs the `modelUsage` field lists tokens per model, otherwise check a subagent transcript. There are public bug reports about this variable interacting with a subagent's `model` field.
 
 ## Step 4: Create worker subagents in `.claude/agents/` (skip any that already exist)
 Frontmatter field names are camelCase and unrecognized fields are silently ignored, so match exactly.
@@ -86,15 +88,15 @@ maxTurns: 15
 ---
 Review only the stated scope. List concrete bugs and risks with file:line. No style nitpicks.
 ```
-Tell the user: if a subagent does real reasoning (hard debugging, architecture), switch its `model` to `opus` or `inherit`; cheaper models can lower quality there.
+Tell the user: if a subagent does real reasoning (hard debugging, architecture), switch its `model` to `opus` or `inherit`; cheaper models can lower quality there. In one test a read-only fan-out was about 60% cheaper with `explorer`, but a side detail that all baseline runs noticed was missed in all later runs (cause not established). Use `explorer` for lookups, not judgment.
 
 ## Step 5: Brief template (when delegating)
-Every brief contains: Goal (one sentence), Read (exact files or dirs), Do (numbered, minimal), Check (command that proves done), Stop when (condition). Never paste the whole conversation; every subagent starts with zero context.
+Every brief contains: Goal (one sentence), Read (exact files or dirs), Do (numbered, minimal), Check (command that proves done), Stop when (condition). Name the agent explicitly ("Use the explorer agent to ..."); unnamed delegation often falls back to a built-in agent on the main model. Never paste the whole conversation; every subagent starts with zero context.
 
 ## Step 6: Report
-Output: files changed, before/after CLAUDE.md size, any area files or rules created, the settings key added, agents created, the overhead report from Step 2c, and how to measure savings (compare `/context` before and after, and `/cost` or usage across a few comparable sessions). Do not claim a savings percentage; it has not been measured.
+Output: files changed, before/after CLAUDE.md size, any area files or rules created, the settings key added, agents created, the overhead report from Step 2c, and how to measure savings (compare `/context` before and after, and `/cost` or usage across a few comparable sessions). Do not promise a percentage. You may point to `benchmark/RESULTS.md` in the GitHub repo (one project: no detectable change from plugin trimming or CLAUDE.md; about 30% lower cost on a subagent-heavy Opus task with the env var; about 60% lower on a read-only fan-out that used the Haiku explorer) and say results depend on the task and may not repeat. Without subagent work, expect little change.
 
 ## Do not
 - Delete the user's CLAUDE.md content without a backup and approval.
-- Make CLAUDE.md longer than before.
+- Make CLAUDE.md longer than before without telling the user the token cost.
 - Install third-party plugins or repos without the user verifying the source.

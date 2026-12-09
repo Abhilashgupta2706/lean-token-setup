@@ -12,7 +12,7 @@ Print the text below to the user exactly as written. Do not run any tools and do
 - Audits and slims CLAUDE.md (makes a backup, asks before rewriting).
 - Sets subagents to default to Sonnet and adds three small agents with turn caps: explorer (Haiku), worker and reviewer (Sonnet).
 - Reports other always-on overhead (plugins, MCP servers, skills) without changing it.
-- Helps by shrinking what loads every session, sending routine work to cheaper models, and stopping runaway subagent loops.
+- Helps mainly on tasks that use subagents (cheaper models, smaller read-only agents, turn caps). Little change is expected for plain chats without subagents.
 
 **/lean-token-setup:lean-plugins** (once per project, then whenever you like)
 - Lists installed plugins with their token cost and proposes keep or disable for THIS project.
@@ -26,7 +26,7 @@ Print the text below to the user exactly as written. Do not run any tools and do
 ## How to check it helped
 1. Run /context in a fresh chat before and after, and compare the numbers.
 2. Ask Claude to use the explorer agent, then check its subagent transcript for the model it ran on.
-3. Compare usage over several similar sessions. No savings number is claimed by this tool.
+3. Compare usage over several similar sessions. One measured example (results vary a lot by task) is in benchmark/RESULTS.md in the repo.
 
 ## What it cannot do
 - It does not change MCP connectors, personal skills in ~/.claude/skills, system tools, or conversation length. Use claude mcp list, the /skills menu, and /clear for those.

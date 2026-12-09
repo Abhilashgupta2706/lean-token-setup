@@ -1,7 +1,14 @@
 # Changelog
 
+## 0.5.0
+- First real measurement, published in `benchmark/RESULTS.md` with its limits (one project, 2 to 3 runs per cell).
+- Skill: skips the `CLAUDE.md` rewrite when the file is already short (about 50 lines or fewer); the working and token rules are now offered as optional because their cost is known and their benefit is not.
+- Skill: delegation briefs and the template name the `explorer` agent explicitly (it was used reliably only when named). Step 3 now documents what was measured for `CLAUDE_CODE_SUBAGENT_MODEL` and what was not.
+- Benchmark scripts rewritten: per-run files, read-only tasks, pinned flags, token totals from `modelUsage` across all models (the top-level `usage` field hides subagents), per-task spread. `summarize.sh` was checked against real result files.
+- Docs, help text and FAQ: removed "nothing is measured" wording and the unsupported expectations; added what the measurement did and did not show.
+
 ## 0.4.0
-- Added `/lean-token-setup:help`: a static page explaining every command and how it helps. It is marked `disable-model-invocation` so its description stays out of context; the plugin inspector estimates about 20 tokens always-on for it (the whole plugin about 139 at this version, an estimate, not a bill).
+- Added `/lean-token-setup:help`: a static page explaining every command and how it helps. Uses `disable-model-invocation`, so its description does not load into context.
 
 ## 0.3.1
 - Fix: `lean-plugins` now uses the exact plugin id shown by `claude plugin list`, including any suffix such as `@synced`. A bare name fails for plugins synced from a claude.ai account (found in real use).
