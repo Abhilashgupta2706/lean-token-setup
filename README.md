@@ -1,5 +1,11 @@
 # lean-token-setup
 
+![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Version 0.6.0](https://img.shields.io/badge/version-0.6.0-informational) ![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen) ![Unofficial community project](https://img.shields.io/badge/unofficial-community-lightgrey)
+
+[What it does](#what-it-does) | [What we measured](#what-we-measured) | [Install](#install) | [Docs](#docs) | [Share your results](#share-your-results) | [Contributing](CONTRIBUTING.md)
+
+## What it does
+
 A small, unofficial community tool for people who use **Claude Code** and want to spend fewer tokens. It is a skill (packaged as a plugin) that sets up a project once:
 
 1. **Audits `CLAUDE.md`.** That file is loaded every session, so size costs you every time. The skill backs up your file, sorts lines into keep / drop / move-to-docs, and only rewrites after you approve. If the file is already short (about 50 lines or fewer) it leaves it alone: in our test it was about 400 tokens, under 1% of the context.
@@ -13,6 +19,8 @@ A small, unofficial community tool for people who use **Claude Code** and want t
 **Second skill: `lean-plugins`** (per-project plugin profile). It lists your installed plugins with their token cost, proposes which to disable for the current project, and applies it with project-local scope so other projects are untouched. You can say "enable X here" or "disable X here" at any time, and it can check for plugin updates (it always asks first). Limits: changes take effect after `/reload-plugins` or a restart (a plugin cannot be hot-loaded mid-session), and background auto-update is a Claude Code setting that you control, not this repo. Run it with `/lean-token-setup:lean-plugins`.
 
 **Help: `/lean-token-setup:help`** prints what every command does and how it helps. It is marked so its description does not load into context.
+
+**Usage report: `/lean-token-setup:usage`** shows tokens per model (main thread and subagents) for the project's latest session, read from Claude Code's transcripts, with a bar for the share of tokens that ran on other models (measured). It shows what ran, not what was "saved": true savings would need the same work run again without the plugin, which a live session cannot know. If you add `--price-ratio <R>` (your own assumption of how many times pricier the main model is) it also prints a clearly labeled **tentative** upper-bound estimate; in our one test that method said 42% where the measured saving was 30%. Not yet tested end to end inside Claude Code; the script was tested on synthetic transcripts in the observed format.
 
 Not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.
 
@@ -66,12 +74,16 @@ So in this test the benefit came from **routing subagent work**, not from shrink
 
 - **No general savings number.** The figures above come from one project and small samples. `benchmark/` has a protocol and scripts so you can measure your own repo; please send a PR with your results.
 - **The biggest fixed costs are outside this tool:** system tools (~18k) and MCP tools and instructions (15k to 30k in our sessions). `lean-plugins` does not change MCP connectors or personal skills.
-- **Cheaper models can do worse work.** Haiku/Sonnet subagents are fine for searching and mechanical edits, but switch an agent's `model` to `opus` or `inherit` if it needs real reasoning.
+- **Cheaper models can do worse work.** Haiku/Sonnet subagents are fine for searching and mechanical edits, but switch an agent's `model` to `opus` or `inherit` if it needs real reasoning. In real use the `explorer` (which has no `ls`, only Read, Grep and Glob) listed 3 of the repo's top-level folders because Glob results are capped, and the main model had to re-check. Use it for targeted lookups, not inventories of large directories, and verify answers that claim to be complete.
 - **The subagent env var has had bug reports** when combined with a subagent's own `model` field, and it did nothing for the built-in `Explore` agent in our runs (not established either way). Confirm which model ran, for example from `modelUsage` in `claude -p --output-format json`.
 - **Rules in `CLAUDE.md` are advice**, and the model may ignore them. `maxTurns` and the model setting are enforced by the tool.
 - **Path-scoped rules syntax can change.** The skill tells the model to check the current docs before writing them.
 - **`lean-plugins` relevance judgments can be wrong.** It decides from plugin descriptions and project file names, defaults to keep when unsure, and never applies anything without your approval.
 - Plugin validation, local install and the project-local `plugin disable` command were tested on Claude Code 2.1.340; the benchmark ran on 2.1.334. Settings and field names change between versions; check the current docs.
+
+## Share your results
+
+This tool improves only if people measure it on real projects, including when it does nothing. Please open a **Benchmark report** issue (a form guides you) or a pull request adding a row to the table in [benchmark/README.md](benchmark/README.md). Include your Claude Code version, main model and repo size, and remove private names, paths and secrets first. Negative and "no change" results are as useful as good ones. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 

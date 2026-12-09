@@ -56,8 +56,11 @@ To change one later, just say "enable X here" or "disable X here".
 | Settings key | Open `.claude/settings.json` | `env` contains `CLAUDE_CODE_SUBAGENT_MODEL` = `sonnet` |
 | Context | Fresh chat, run `/context`, compare with your baseline | Lower Skills / plugin lines; MCP unchanged until you trim connectors |
 | Subagent model | Ask Claude to "use the explorer agent" (by name) on something small, then open the newest subagent transcript and search for `"model"`. In headless runs, read `modelUsage` in the JSON. | Haiku for `explorer`; with an Opus main model, Sonnet for general subagents |
+| Which models ran | Run `/lean-token-setup:usage` after a session that used subagents | Haiku/Sonnet rows for subagent work; shows what ran, not savings |
 | Turn cap | Give an agent an oversized task | It stops with a partial result instead of looping |
 | Real usage | Compare usage over several similar sessions, or run `benchmark/` | A clear, repeatable difference |
+
+Optional: `/lean-token-setup:usage --price-ratio 2.5` (use your own number) adds a tentative upper-bound estimate of the saving. It assumes the same tokens would have been used without routing, so it overstates (42% estimated vs 30% measured in our one test).
 
 Subagent transcripts have been reported at `~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl` (path seen in a public bug report; it can vary by version).
 

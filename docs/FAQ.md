@@ -38,6 +38,9 @@ Because the plugins we disabled cost about 1k tokens against roughly 80k of fixe
 **Does it help a normal chat without subagents?**
 Little. A plain prompt measured the same before and after within noise. The savings we saw were on tasks that spawn subagents.
 
+**Can it show how many tokens the plugin saved, live?**
+Not honestly. "Saved" means the difference from the same work run without the plugin, which a live session can't know. Repricing the cheaper-model tokens at the main model's rate overshot in our test (42% estimated, 30% measured). What it can show is what ran: `/lean-token-setup:usage` prints tokens per model for the latest session, subagents included, with a bar for the share on other models. If you pass `--price-ratio <R>` (your own assumption) it adds a clearly labeled tentative upper-bound estimate; treat that as a rough guide, not a result. It reads Claude Code's transcript files (model names and token counts only, never message text) and was tested on synthetic transcripts in the observed format, not yet end to end inside Claude Code.
+
 **Why do I have to name the `explorer` agent?**
 In our runs the model used it in 2 of 3 unprompted runs and 3 of 3 when asked by name. The delegation template and `CLAUDE.md` template say to name it.
 
@@ -45,7 +48,7 @@ In our runs the model used it in 2 of 3 unprompted runs and 3 of 3 when asked by
 Prints what each command does and how to check it. It is marked so its description does not load into context (the plugin inspector estimated about 20 tokens always-on for it).
 
 **Will cheaper subagent models make results worse?**
-Possibly, for work that needs real reasoning (hard debugging, architecture). Haiku and Sonnet suit searching and mechanical edits. Switch an agent's `model` to `opus` or `inherit` if quality drops.
+Possibly, for work that needs real reasoning (hard debugging, architecture). Haiku and Sonnet suit searching and mechanical edits. Switch an agent's `model` to `opus` or `inherit` if quality drops. The `explorer` also has no `ls` (only Read, Grep, Glob), and in one real run it listed only 3 of a repo's top-level folders because Glob output is capped. Use it for targeted lookups, and check any answer that claims to be a complete listing.
 
 **Is the subagent model setting reliable?**
 In one test with an Opus main model it worked: with the variable set, general subagents ran on Sonnet, and with it unset they ran on Opus (2 runs each, with a control). It does nothing if your main model is already Sonnet, agents with their own `model` are unaffected, and the built-in `Explore` agent was not shown to follow it. There are also public bug reports about it interacting with a subagent's own `model` field, so verify which model ran (for example from `modelUsage` in `claude -p --output-format json`). `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` overrides per-agent choices and is not set by this repo.
@@ -60,4 +63,4 @@ Rotate them first. Then move the new values to environment variables (kept in an
 It is MIT-licensed; keep the license notice. This project is unofficial and not affiliated with Anthropic. "Claude" and "Claude Code" are Anthropic trademarks: do not use them in your own product or project name or logo, and do not suggest endorsement. Saying in plain text that something works with Claude Code is fine. This is not legal advice.
 
 **How do I report a problem or share results?**
-Open an issue or a pull request. Benchmark results with your Claude Code version and repo size are especially welcome (see `benchmark/README.md`).
+Open an issue (there are forms for a bug report and for a benchmark report) or a pull request. Benchmark results with your Claude Code version, main model and repo size are especially welcome, including results where nothing changed. Remove private names, paths and secrets first (see `benchmark/README.md` and `CONTRIBUTING.md`).

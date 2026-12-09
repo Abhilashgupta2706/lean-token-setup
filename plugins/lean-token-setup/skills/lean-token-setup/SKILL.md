@@ -88,7 +88,7 @@ maxTurns: 15
 ---
 Review only the stated scope. List concrete bugs and risks with file:line. No style nitpicks.
 ```
-Tell the user: if a subagent does real reasoning (hard debugging, architecture), switch its `model` to `opus` or `inherit`; cheaper models can lower quality there. In one test a read-only fan-out was about 60% cheaper with `explorer`, but a side detail that all baseline runs noticed was missed in all later runs (cause not established). Use `explorer` for lookups, not judgment.
+Tell the user: if a subagent does real reasoning (hard debugging, architecture), switch its `model` to `opus` or `inherit`; cheaper models can lower quality there. In one test a read-only fan-out was about 60% cheaper with `explorer`, but a side detail that all baseline runs noticed was missed in all later runs (cause not established). Use `explorer` for lookups, not judgment. It has no `ls` (only Read, Grep, Glob) and Glob results are capped, so in one real run it listed only 3 of a repo's top-level folders; do not trust it for complete directory listings.
 
 ## Step 5: Brief template (when delegating)
 Every brief contains: Goal (one sentence), Read (exact files or dirs), Do (numbered, minimal), Check (command that proves done), Stop when (condition). Name the agent explicitly ("Use the explorer agent to ..."); unnamed delegation often falls back to a built-in agent on the main model. Never paste the whole conversation; every subagent starts with zero context.
