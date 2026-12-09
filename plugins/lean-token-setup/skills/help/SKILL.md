@@ -20,7 +20,7 @@ Print the text below to the user exactly as written. Do not run any tools and do
 - Say "enable X here" or "disable X here" at any time. It can also check for plugin updates (asks first) and restore everything.
 - Helps by loading fewer plugin descriptions and tools each session.
 
-**/lean-token-setup:usage**
+**/lean-token-usage:usage** (separate plugin, install it with: claude plugin install lean-token-usage@lean-token-tools)
 - Shows tokens used per model (main thread and subagents) in this project's latest session, from the transcripts.
 - Shows what ran, not what was saved, with a bar for the share of tokens that ran on other models (measured).
 - Optional: add --price-ratio <R> (your own assumption of how many times pricier the main model is) for a tentative upper-bound estimate. In our one test that method said 42% where the measured saving was 30%.
@@ -30,7 +30,7 @@ Print the text below to the user exactly as written. Do not run any tools and do
 
 ## How to check it helped
 1. Run /context in a fresh chat before and after, and compare the numbers.
-2. Ask Claude to use the explorer agent by name, then run /lean-token-setup:usage to see which models ran.
+2. Ask Claude to use the explorer agent by name, then, if you installed the separate lean-token-usage plugin, run /lean-token-usage:usage to see which models ran.
 3. Compare usage over several similar sessions. One measured example (results vary a lot by task) is in benchmark/RESULTS.md in the repo.
 
 ## What it cannot do

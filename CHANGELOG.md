@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+- Moved `/lean-token-setup:usage` into a separate plugin, `lean-token-usage` (command `/lean-token-usage:usage`, version 0.1.0). The directory refuses plugins that contain scripts unless the publisher is a Verified organization, and the usage report needs one. `lean-token-setup` itself now contains only skills, so it can be submitted to the directory. Existing users of the usage command: `claude plugin install lean-token-usage@lean-token-tools`.
+- Help text, README, guide and FAQ updated to match.
+
 ## 0.6.0
 - Added `/lean-token-setup:usage`: a read-only report of tokens per model (main thread and subagents) for the project's latest session, read from Claude Code's session and subagent transcripts. It reports what ran, not savings: a live "tokens saved" figure would need the same work run without the plugin, and a repricing estimate overshot the measured saving in our test (42% vs 30%). Not tested end to end inside Claude Code yet; the script was tested on synthetic transcripts in the format observed on a real install.
 - `usage` prints a bar for the share of tokens that ran on other models (measured). An opt-in `--price-ratio <R>` flag adds a clearly labeled tentative upper-bound estimate; it is never shown by default and is documented as overshooting in our test.
@@ -20,7 +24,7 @@
 - Fix: `lean-plugins` now uses the exact plugin id shown by `claude plugin list`, including any suffix such as `@synced`. A bare name fails for plugins synced from a claude.ai account (found in real use).
 
 ## 0.3.0
-- Added `lean-plugins` skill: per-project plugin profile with token costs, "enable/disable X here", update check that asks first, restore.
+- Added `lean-plugins` skill: per-project plugin profile with token costs, "enable/disable X here" (project-local), update check that asks first, restore.
 
 ## 0.2.0
 - Added split-by-area guidance (subfolder `CLAUDE.md`, path-scoped rules), an always-on overhead report, and a before/after `/context` check.
