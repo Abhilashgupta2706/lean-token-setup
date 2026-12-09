@@ -6,6 +6,9 @@ A small, unofficial community tool for people who use **Claude Code** and want t
 2. **Routes subagents to cheaper models.** Sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` in project settings.
 3. **Adds three worker subagents with turn caps** (`explorer` on Haiku, `worker` and `reviewer` on Sonnet, each with `maxTurns`).
 4. **Adds a terse rule set** (think first, keep it simple, surgical changes, verify) and a delegation brief template.
+5. **Splits rules by area** when the repo has distinct parts (e.g. `frontend/` and `server/`): subfolder `CLAUDE.md` files and path-scoped rules load only when relevant.
+6. **Reports other always-on overhead** (plugins, MCP servers, skills) for you to decide on. It never changes them itself.
+7. **Prompts a before/after `/context` check** so you can see the change.
 
 Not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.
 
@@ -17,6 +20,8 @@ Not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are tra
 /plugin marketplace add Abhilashgupta2706/lean-token-setup
 /plugin install lean-token-setup@lean-token-tools
 ```
+
+If your editor panel does not support `/plugin`, run the same commands in a terminal without the leading slash, as `claude plugin marketplace add ...` and `claude plugin install ...`.
 
 Then run the skill from your project (the plugin prefix is the plugin name): `/lean-token-setup:lean-token-setup`
 
@@ -30,7 +35,7 @@ Copy files from `templates/`: `CLAUDE.md` into your project root, `agents/*.md` 
 
 ## Why the design is "installer skill + tiny files"
 
-A `CLAUDE.md` is always in context. A skill only adds its name and description until you invoke it. So the skill does the one-time work and the files it leaves behind stay small. Claude Code's own plugin inspector reports this plugin at about 56 tokens always-on and about 1.2k tokens when invoked (an estimate from the tool, not a billing figure).
+A `CLAUDE.md` is always in context. A skill only adds its name and description until you invoke it. So the skill does the one-time work and the files it leaves behind stay small. Claude Code's own plugin inspector reported an earlier version of this plugin at about 56 tokens always-on and about 1.2k tokens when invoked (an estimate from the tool, not a billing figure; v0.2.0 is slightly larger when invoked).
 
 ## What is NOT proven
 
@@ -38,11 +43,12 @@ A `CLAUDE.md` is always in context. A skill only adds its name and description u
 - **Cheaper models can do worse work.** Haiku/Sonnet subagents are fine for searching and mechanical edits, but switch an agent's `model` to `opus` or `inherit` if it needs real reasoning.
 - **The subagent env var has had bug reports** when combined with a subagent's own `model` field. After setup, check a subagent transcript to confirm which model ran.
 - **Rules in `CLAUDE.md` are advice**, and the model may ignore them. `maxTurns` and the model setting are enforced by the tool.
+- **Path-scoped rules syntax can change.** The skill tells the model to check the current docs before writing them.
 - Tested against Claude Code 2.1.340 (plugin validation and local install only). Settings and field names change between versions; check the current docs.
 
 ## Credits
 
-The four working rules are a short paraphrase in the spirit of the widely shared community `CLAUDE.md` inspired by Andrej Karpathy's public remarks on LLM coding pitfalls (MIT-licensed repo; this project is not affiliated with Karpathy or that repo). Token-saving tactics here (slim `CLAUDE.md`, cheaper subagent models, scoped briefs) are common community practice.
+The four working rules are a short paraphrase in the spirit of the widely shared community `CLAUDE.md` inspired by Andrej Karpathy's public remarks on LLM coding pitfalls (MIT-licensed repo; this project is not affiliated with Karpathy or that repo). Token-saving tactics here (slim `CLAUDE.md`, cheaper subagent models, scoped briefs, splitting rules by area) are common community practice and are described in Anthropic's public Claude Code documentation.
 
 ## License
 

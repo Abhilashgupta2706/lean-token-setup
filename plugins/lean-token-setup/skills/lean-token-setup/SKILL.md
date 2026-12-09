@@ -9,6 +9,9 @@ Run once per project (safe to re-run; it is idempotent). Goal: spend fewer token
 
 Key fact: CLAUDE.md is loaded on EVERY session and costs tokens every time. A skill loads only its name and description until invoked. So this skill is the installer; the files it writes must stay tiny.
 
+## Step 0: Baseline (ask the user)
+Slash commands are run by the user, not by you. Ask them to run `/context` in a fresh session and tell you the numbers for CLAUDE.md, MCP tools, skills and plugins. Ask again after the setup and compare. Do not invent numbers.
+
 ## Step 1: Audit (never wipe)
 1. Find: `./CLAUDE.md`, `./.claude/CLAUDE.md`, `~/.claude/CLAUDE.md`, `./.claude/settings.json`, `./.claude/agents/`.
 2. Report each file's line count and rough token estimate (chars / 4).
@@ -27,6 +30,17 @@ Key fact: CLAUDE.md is loaded on EVERY session and costs tokens every time. A sk
   - Do not re-read files already in context. Use Grep/Glob before opening whole files.
   - Delegate searching, reading and mechanical edits to subagents; keep planning and judgment in the main thread.
   - Keep replies short; no recap of steps.
+
+## Step 2b: Split by area (only if the repo has distinct areas, e.g. frontend/ and server/)
+- Move area-specific rules into `<area>/CLAUDE.md`: it loads on demand when Claude works in that folder, not at launch.
+- Or put them in `.claude/rules/<topic>.md` with a `paths` frontmatter field (globs) so they load only for matching files. Check the current Claude Code docs for the exact frontmatter syntax before writing these.
+- `@file` imports organize a long file but do NOT reduce its token cost.
+- Long multi-step procedures belong in a skill; long reference text belongs in `docs/*.md` with a one-line pointer.
+- Personal preferences go in `CLAUDE.local.md` (add it to `.gitignore`).
+- Keep one project CLAUDE.md location (root or `.claude/`), not both.
+
+## Step 2c: Other always-on overhead (report only)
+List installed plugins, MCP servers and skills visible in the project and user config. Each adds descriptions or tool schemas to every session. Tell the user which look large or unused and let THEM decide what to disable. Do not remove or change them yourself.
 
 ## Step 3: Subagent model routing
 Merge into `./.claude/settings.json` (do not overwrite existing keys):
@@ -78,7 +92,7 @@ Tell the user: if a subagent does real reasoning (hard debugging, architecture),
 Every brief contains: Goal (one sentence), Read (exact files or dirs), Do (numbered, minimal), Check (command that proves done), Stop when (condition). Never paste the whole conversation; every subagent starts with zero context.
 
 ## Step 6: Report
-Output: files changed, before/after CLAUDE.md size, the settings key added, agents created, and how to measure savings (compare `/cost` or usage across a few comparable sessions). Do not claim a savings percentage; it has not been measured.
+Output: files changed, before/after CLAUDE.md size, any area files or rules created, the settings key added, agents created, the overhead report from Step 2c, and how to measure savings (compare `/context` before and after, and `/cost` or usage across a few comparable sessions). Do not claim a savings percentage; it has not been measured.
 
 ## Do not
 - Delete the user's CLAUDE.md content without a backup and approval.
