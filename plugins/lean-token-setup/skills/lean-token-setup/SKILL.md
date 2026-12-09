@@ -44,6 +44,23 @@ Slash commands are run by the user, not by you. Ask them to run `/context` in a 
 ## Step 2c: Other always-on overhead (report only)
 List installed plugins, MCP servers and skills visible in the project and user config. Each adds descriptions or tool schemas to every session. Tell the user which look large or unused and let THEM decide what to disable. Do not remove or change them yourself.
 
+## Step 2d: Global delegation rule (optional, all projects; ask first)
+This step edits files OUTSIDE the project, in `~/.claude/`. Offer it once, say that plainly, and do it only after a clear yes. Skip it if the user declines or if the block below is already present and unchanged.
+
+1. If `~/.claude/CLAUDE.md` exists, copy it to `~/.claude/CLAUDE.md.bak` first. Create the file if it does not exist.
+2. If the file already contains the line `<!-- lean-token-setup:start -->`, replace only the text between the start and end markers. Otherwise append this block. Never change any other line:
+```
+<!-- lean-token-setup:start -->
+## Delegation (lean-token-setup)
+- Send read-heavy work (searching, reading many files, listing usages, summarizing) to the `explorer` agent by name. Keep design, decisions and final edits in the main thread.
+- Do not split work whose parts depend on each other (design, refactors across shared code); one thread keeps it consistent.
+- Use one agent per independent read task; do not spawn more than needed.
+- When a task is finished and the conversation is long, say once, in one line, that /clear or /compact would lower cost. Do not repeat it.
+<!-- lean-token-setup:end -->
+```
+3. Create `~/.claude/agents/explorer.md` with the same content as in Step 4, unless a file with that name already exists (then leave it unchanged).
+4. Tell the user exactly what you changed. Say that the block adds roughly 150 tokens to every session in every project, that it is advice the model may ignore (in our test the `explorer` was used unprompted in 2 of 3 runs), that its effect has not been measured yet, and that it does not split creative or interdependent work on purpose. To undo: delete the text between the markers and delete `~/.claude/agents/explorer.md`. Suggest measuring with `/lean-token-usage:usage` on similar tasks with and without it.
+
 ## Step 3: Subagent model routing
 Merge into `./.claude/settings.json` (do not overwrite existing keys):
 ```json
@@ -94,9 +111,10 @@ Tell the user: if a subagent does real reasoning (hard debugging, architecture),
 Every brief contains: Goal (one sentence), Read (exact files or dirs), Do (numbered, minimal), Check (command that proves done), Stop when (condition). Name the agent explicitly ("Use the explorer agent to ..."); unnamed delegation often falls back to a built-in agent on the main model. Never paste the whole conversation; every subagent starts with zero context.
 
 ## Step 6: Report
-Output: files changed, before/after CLAUDE.md size, any area files or rules created, the settings key added, agents created, the overhead report from Step 2c, and how to measure savings (compare `/context` before and after, and `/cost` or usage across a few comparable sessions). Do not promise a percentage. You may point to `benchmark/RESULTS.md` in the GitHub repo (one project: no detectable change from plugin trimming or CLAUDE.md; about 30% lower cost on a subagent-heavy Opus task with the env var; about 60% lower on a read-only fan-out that used the Haiku explorer) and say results depend on the task and may not repeat. Without subagent work, expect little change.
+Output: files changed, before/after CLAUDE.md size, any area files or rules created, the settings key added, agents created, whether the global delegation rule was added (and where), the overhead report from Step 2c, and how to measure savings (compare `/context` before and after, and `/cost` or usage across a few comparable sessions). Do not promise a percentage. You may point to `benchmark/RESULTS.md` in the GitHub repo (one project: no detectable change from plugin trimming or CLAUDE.md; about 30% lower cost on a subagent-heavy Opus task with the env var; about 60% lower on a read-only fan-out that used the Haiku explorer) and say results depend on the task and may not repeat. Without subagent work, expect little change. Long single conversations are usually the biggest cost and no setting fixes that: tell the user that `/clear` between tasks and `/compact` for long ones are the habits that help.
 
 ## Do not
 - Delete the user's CLAUDE.md content without a backup and approval.
 - Make CLAUDE.md longer than before without telling the user the token cost.
+- Edit anything outside the project (including `~/.claude/`) except in Step 2d after a clear yes.
 - Install third-party plugins or repos without the user verifying the source.

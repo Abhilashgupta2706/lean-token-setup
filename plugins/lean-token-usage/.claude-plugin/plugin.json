@@ -1,7 +1,7 @@
 {
   "name": "lean-token-usage",
   "description": "Read-only report of tokens per model (main thread and subagents) for a Claude Code project's latest session, read from local transcripts.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Abhilash Gupta"
   },

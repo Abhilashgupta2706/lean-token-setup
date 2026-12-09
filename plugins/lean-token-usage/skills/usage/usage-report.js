@@ -109,6 +109,17 @@ const mainRows = list.filter((r) => r.role === "main");
 const mainModel = mainRows.length ? mainRows.reduce((a, b) => (b.prompt > a.prompt ? b : a)).model : null;
 const other = list.filter((r) => r.model !== mainModel).reduce((a, r) => a + r.prompt, 0);
 const otherPct = total.prompt ? Math.round((100 * other) / total.prompt) : 0;
+// Where the "other models" share comes from: subagents, or main-thread turns after a /model switch.
+const pctOf = (x) => (total.prompt ? Math.round((100 * x) / total.prompt) : 0);
+const sumP = (rs) => rs.reduce((a, r) => a + r.prompt, 0);
+const subRows = list.filter((r) => r.role === "subagent");
+const subPct = pctOf(sumP(subRows));
+const subOtherPct = pctOf(sumP(subRows.filter((r) => r.model !== mainModel)));
+const mainOtherPct = pctOf(sumP(mainRows.filter((r) => r.model !== mainModel)));
+const mainMsgs = mainRows.reduce((a, r) => a + r.msgs, 0);
+const mainAvg = mainMsgs ? Math.round(sumP(mainRows) / mainMsgs) : 0;
+// Rule of thumb, not a measurement: one session, 30+ main messages, average 150k+ prompt tokens per message.
+const longChat = sessions.length === 1 && mainMsgs >= 30 && mainAvg >= 150000;
 const ratioArg = opt("--price-ratio");
 const ratio = ratioArg === undefined ? null : parseFloat(ratioArg);
 let estPct = null; // tentative upper-bound estimate; only when the user supplies a ratio
@@ -121,7 +132,7 @@ if (ratio !== null && ratio > 1 && mainModel) {
 const bar = (pct) => { const k = Math.max(0, Math.min(20, Math.round(pct / 5))); return "[" + "#".repeat(k) + "-".repeat(20 - k) + "] " + pct + "%"; };
 
 if (flag("--json")) {
-  console.log(JSON.stringify({ sessions: sessions.map((s) => s.id), subagentTranscripts: subFiles, mainModel, rows: list, total, shareOnOtherModelsPct: otherPct, tentativeEstimate: estPct === null ? null : { upperBoundSavingPct: estPct, assumedPriceRatio: ratio, note: "assumes the same tokens would have been used; one test: estimate 42% vs measured 30%" } }, null, 2));
+  console.log(JSON.stringify({ sessions: sessions.map((s) => s.id), subagentTranscripts: subFiles, mainModel, rows: list, total, shareOnOtherModelsPct: otherPct, subagentSharePct: subPct, subagentOnOtherModelsPct: subOtherPct, mainThreadOnAnotherModelPct: mainOtherPct, mainAvgPromptPerMessage: mainAvg, longChatHint: longChat, tentativeEstimate: estPct === null ? null : { upperBoundSavingPct: estPct, assumedPriceRatio: ratio, note: "assumes the same tokens would have been used; one test: estimate 42% vs measured 30%" } }, null, 2));
   process.exit(0);
 }
 const n = (x) => x.toLocaleString("en-US");
@@ -132,13 +143,18 @@ console.log(["Source".padEnd(9), "Model".padEnd(20), "Msgs".padStart(5), "Prompt
 for (const r of list) console.log([r.role.padEnd(9), short(r.model).padEnd(20), n(r.msgs).padStart(5), n(r.prompt).padStart(14), n(r.output).padStart(14)].join(" "));
 console.log("\nTotal prompt tokens: " + n(total.prompt) + "  (uncached input " + n(total.input) + ", cache read " + n(total.cacheRead) + ", cache creation " + n(total.cacheCreate) + ")");
 console.log("Total output tokens: " + n(total.output));
-if (mainModel) console.log("Prompt tokens on models other than the main thread's (" + short(mainModel) + "):\n  " + bar(otherPct) + "   (measured)");
+if (mainModel) {
+  console.log("Prompt tokens on models other than the main thread's (" + short(mainModel) + "):\n  " + bar(otherPct) + "   (measured)");
+  console.log("  Where it comes from, as % of all prompt tokens: subagents on other models " + subOtherPct + "%, main-thread turns on another model " + mainOtherPct + "% (non-zero means the main thread ran on more than one model, e.g. after /model).");
+  console.log("Subagents, any model: " + subPct + "% of all prompt tokens");
+}
 if (ratioArg !== undefined && estPct === null) console.log("\n--price-ratio must be a number greater than 1 (and a main model must be present); no estimate shown.");
 if (estPct !== null) {
   console.log("\nTENTATIVE ESTIMATE (opt-in, not a measurement):\n  " + bar(estPct) + "   upper bound on saving vs running everything on " + short(mainModel));
   console.log("  Based on YOUR assumed price ratio of " + ratio + ":1 and the assumption that the same tokens would have been used without routing.");
   console.log("  In our one test this method gave 42% where the measured saving was 30%. Treat it as an upper bound, not a result.");
 }
+if (longChat) console.log("\nHint: the main thread averaged " + n(mainAvg) + " prompt tokens per message over " + n(mainMsgs) + " messages. Each turn re-reads the whole conversation, so a fresh chat (/clear) or /compact between tasks lowers it. (Shown for a single session with 30+ main messages averaging 150,000+ prompt tokens; that threshold is a rule of thumb, not a measurement.)");
 console.log("\nNotes:\n- This shows what ran, not what was saved. Cost is never computed (use /cost). A savings estimate appears only if you pass --price-ratio, and then it is labeled tentative.\n" +
   "- \"Prompt tokens\" = input + cache read + cache creation, summed over every API message, so the fixed prefix is counted again on each turn.\n" +
   "- Messages are de-duplicated by message id (highest output count kept); not verified against every Claude Code version.\n" +

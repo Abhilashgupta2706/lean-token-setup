@@ -2,11 +2,13 @@
 
 Unofficial community plugin for Claude Code that helps cut token use. It adds three commands:
 
-- `/lean-token-setup:lean-token-setup` audits `CLAUDE.md`, routes subagents to cheaper models and adds three small subagents with turn caps (`explorer`, `worker`, `reviewer`).
+- `/lean-token-setup:lean-token-setup` audits `CLAUDE.md`, routes subagents to cheaper models and adds three small subagents with turn caps (`explorer`, `worker`, `reviewer`). Optionally, and only after you say yes, it also adds a short delegation rule to your user-level `~/.claude/CLAUDE.md` (and an `explorer` agent in `~/.claude/agents/`) so every project sends read-heavy work to the cheap `explorer`.
 - `/lean-token-setup:lean-plugins` lists installed plugins with their token cost and disables the ones you approve for the current project only.
 - `/lean-token-setup:help` explains every command.
 
-The plugin contains only skills: no scripts, hooks or MCP servers. The skills tell Claude to read and, after your approval, edit files in your project and run `claude plugin` commands. It collects no data; see [PRIVACY.md](https://github.com/Abhilashgupta2706/lean-token-setup/blob/main/PRIVACY.md).
+The plugin contains only skills: no scripts, hooks or MCP servers. The skills tell Claude to read and, after your approval, edit files in your project (and, for the optional global rule, in `~/.claude/`) and run `claude plugin` commands. It collects no data; see [PRIVACY.md](https://github.com/Abhilashgupta2706/lean-token-setup/blob/main/PRIVACY.md).
+
+The global rule adds about 150 tokens to every session, is advice the model may ignore, and its effect has not been measured yet. It tells Claude not to split design or interdependent work. To undo it, delete the text between its two marker comments and delete `~/.claude/agents/explorer.md`.
 
 ## Example prompts
 

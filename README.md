@@ -1,6 +1,6 @@
 # lean-token-setup
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Version 0.7.2](https://img.shields.io/badge/version-0.7.2-informational) ![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen) ![Unofficial community project](https://img.shields.io/badge/unofficial-community-lightgrey)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Version 0.8.0](https://img.shields.io/badge/version-0.8.0-informational) ![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen) ![Unofficial community project](https://img.shields.io/badge/unofficial-community-lightgrey)
 
 [What it does](#what-it-does) | [What we measured](#what-we-measured) | [Install](#install) | [Docs](#docs) | [Share your results](#share-your-results) | [Contributing](CONTRIBUTING.md) | [Privacy](PRIVACY.md)
 
@@ -15,18 +15,19 @@ A small, unofficial community tool for people who use **Claude Code** and want t
 5. **Splits rules by area** when the repo has distinct parts (e.g. `frontend/` and `server/`): subfolder `CLAUDE.md` files and path-scoped rules load only when relevant.
 6. **Reports other always-on overhead** (plugins, MCP servers, skills) for you to decide on. It never changes them itself.
 7. **Prompts a before/after `/context` check** so you can see the change.
+8. **Optionally adds a global delegation rule (asks first, edits files outside the project).** After a clear yes it adds a short block to your user-level `~/.claude/CLAUDE.md` (backup first, between marker comments) and an `explorer` agent in `~/.claude/agents/`, so every project sends read-heavy work to the cheap `explorer` and keeps design in the main thread. It adds about 150 tokens to every session, is advice the model can ignore, and its effect is **not measured yet**. Undo: delete the text between the markers and the agent file.
 
 **Second skill: `lean-plugins`** (per-project plugin profile). It lists your installed plugins with their token cost, proposes which to disable for the current project, and applies it with project-local scope so other projects are untouched. You can say "enable X here" or "disable X here" at any time, and it can check for plugin updates (it always asks first). Limits: changes take effect after `/reload-plugins` or a restart (a plugin cannot be hot-loaded mid-session), and background auto-update is a Claude Code setting that you control, not this repo. Run it with `/lean-token-setup:lean-plugins`.
 
 **Help: `/lean-token-setup:help`** prints what every command does and how it helps. It is marked so its description does not load into context.
 
-**Separate plugin: `lean-token-usage`** adds `/lean-token-usage:usage`, which shows tokens per model (main thread and subagents) for the project's latest session, read from Claude Code's transcripts, with a bar for the share of tokens that ran on other models (measured). It shows what ran, not what was "saved": true savings would need the same work run again without the plugin, which a live session cannot know. If you add `--price-ratio <R>` (your own assumption of how many times pricier the main model is) it also prints a clearly labeled **tentative** upper-bound estimate; in our one test that method said 42% where the measured saving was 30%. It is separate because it contains a script and Anthropic's directory accepts scripts only from Verified organizations. Install: `claude plugin install lean-token-usage@lean-token-tools`. Not yet tested end to end inside Claude Code; the script was tested on synthetic transcripts in the observed format.
+**Separate plugin: `lean-token-usage`** adds `/lean-token-usage:usage`, which shows tokens per model (main thread and subagents) for the project's latest session, read from Claude Code's transcripts, with a bar for the share of tokens that ran on other models (measured), split into subagents and main-thread turns after a model switch, plus a one-line hint for very long sessions. It shows what ran, not what was "saved": true savings would need the same work run again without the plugin, which a live session cannot know. If you add `--price-ratio <R>` (your own assumption of how many times pricier the main model is) it also prints a clearly labeled **tentative** upper-bound estimate; in our one test that method said 42% where the measured saving was 30%. It is separate because it contains a script and Anthropic's directory accepts scripts only from Verified organizations. Install: `claude plugin install lean-token-usage@lean-token-tools`. It has been run once end to end on a real session (one project); that run exposed a misleading summary line that 0.1.1 fixes.
 
 Not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.
 
 ## Docs
 
-- **[docs/GUIDE.md](docs/GUIDE.md)**: step-by-step setup, how to check it worked, what to check, scope, undo.
+- **[docs/GUIDE.md](docs/GUIDE.md)**: step-by-step setup, how to check it worked, what to check, scope, undo. (Not yet updated for the optional global rule; see the plugin README and the skill.)
 - **[docs/FAQ.md](docs/FAQ.md)**: common questions and doubts, with honest answers.
 - **[benchmark/RESULTS.md](benchmark/RESULTS.md)**: the one real measurement so far, with its limits.
 - **[benchmark/](benchmark/README.md)**: protocol and scripts to measure your own savings.
@@ -74,7 +75,8 @@ So in this test the benefit came from **routing subagent work**, not from shrink
 ## What is NOT proven
 
 - **No general savings number.** The figures above come from one project and small samples. `benchmark/` has a protocol and scripts so you can measure your own repo; please send a PR with your results.
-- **The biggest fixed costs are outside this tool:** system tools (~18k) and MCP tools and instructions (15k to 30k in our sessions). `lean-plugins` does not change MCP connectors or personal skills.
+- **The biggest fixed costs are outside this tool:** system tools (~18k) and MCP tools and instructions (15k to 30k in our sessions), and, for people who keep one long conversation going, the conversation itself: every turn re-reads it. In one real session of ours a single long Opus conversation was about 82% of all prompt tokens and subagents under 1%. No setting here fixes that; `/clear` between tasks and `/compact` for long ones do. `lean-plugins` does not change MCP connectors or personal skills.
+- **The global delegation rule is new and unmeasured.** It is advice the model can ignore, it adds about 150 tokens to every session, and splitting work across cheap agents can lower quality or raise total tokens when the parts depend on each other (the rule says not to split those cases).
 - **Cheaper models can do worse work.** Haiku/Sonnet subagents are fine for searching and mechanical edits, but switch an agent's `model` to `opus` or `inherit` if it needs real reasoning. In real use the `explorer` (which has no `ls`, only Read, Grep and Glob) listed 3 of the repo's top-level folders because Glob results are capped, and the main model had to re-check. Use it for targeted lookups, not inventories of large directories, and verify answers that claim to be complete.
 - **The subagent env var has had bug reports** when combined with a subagent's own `model` field, and it did nothing for the built-in `Explore` agent in our runs (not established either way). Confirm which model ran, for example from `modelUsage` in `claude -p --output-format json`.
 - **Rules in `CLAUDE.md` are advice**, and the model may ignore them. `maxTurns` and the model setting are enforced by the tool.
