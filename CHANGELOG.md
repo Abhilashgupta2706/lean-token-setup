@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.2 (lean-token-usage)
+- The `usage` skill now tells Claude to print the script's complete output unchanged inside one code block and nothing else. In real use Claude had paraphrased the report into bullets and dropped a line. The script itself is unchanged.
+
 ## 0.8.0 (lean-token-setup) and 0.1.1 (lean-token-usage)
 - `lean-token-setup`: new optional Step 2d. After a clear yes, it adds a short delegation rule to the user-level `~/.claude/CLAUDE.md` (backup first, between marker comments so it can be replaced or removed) and creates `~/.claude/agents/explorer.md` if missing. The rule sends read-heavy work to the `explorer`, keeps design and decisions in the main thread, tells Claude not to split interdependent work, and asks it to mention `/clear` or `/compact` once when a long task ends. It adds about 150 tokens to every session, is advice the model may ignore, and its effect is not measured yet. The report now also tells users that long single conversations are usually the largest cost.
 - `lean-token-usage` 0.1.1: the "other models" line is now broken down into subagents and main-thread turns after a model switch (the first real run showed the single number could be mistaken for subagent routing). Adds a one-line hint for a long single session (30+ main messages averaging 150,000+ prompt tokens; a rule of thumb, not a measurement). This was the first end-to-end run on a real session; it found the main and subagent transcripts.
