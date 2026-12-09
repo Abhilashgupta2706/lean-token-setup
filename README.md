@@ -1,6 +1,6 @@
 # lean-token-setup
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Version 0.6.0](https://img.shields.io/badge/version-0.6.0-informational) ![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen) ![Unofficial community project](https://img.shields.io/badge/unofficial-community-lightgrey)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Version 0.7.0](https://img.shields.io/badge/version-0.7.0-informational) ![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen) ![Unofficial community project](https://img.shields.io/badge/unofficial-community-lightgrey)
 
 [What it does](#what-it-does) | [What we measured](#what-we-measured) | [Install](#install) | [Docs](#docs) | [Share your results](#share-your-results) | [Contributing](CONTRIBUTING.md)
 
@@ -20,7 +20,7 @@ A small, unofficial community tool for people who use **Claude Code** and want t
 
 **Help: `/lean-token-setup:help`** prints what every command does and how it helps. It is marked so its description does not load into context.
 
-**Usage report: `/lean-token-setup:usage`** shows tokens per model (main thread and subagents) for the project's latest session, read from Claude Code's transcripts, with a bar for the share of tokens that ran on other models (measured). It shows what ran, not what was "saved": true savings would need the same work run again without the plugin, which a live session cannot know. If you add `--price-ratio <R>` (your own assumption of how many times pricier the main model is) it also prints a clearly labeled **tentative** upper-bound estimate; in our one test that method said 42% where the measured saving was 30%. Not yet tested end to end inside Claude Code; the script was tested on synthetic transcripts in the observed format.
+**Separate plugin: `lean-token-usage`** adds `/lean-token-usage:usage`, which shows tokens per model (main thread and subagents) for the project's latest session, read from Claude Code's transcripts, with a bar for the share of tokens that ran on other models (measured). It shows what ran, not what was "saved": true savings would need the same work run again without the plugin, which a live session cannot know. If you add `--price-ratio <R>` (your own assumption of how many times pricier the main model is) it also prints a clearly labeled **tentative** upper-bound estimate; in our one test that method said 42% where the measured saving was 30%. It is separate because it contains a script and Anthropic's directory accepts scripts only from Verified organizations. Install: `claude plugin install lean-token-usage@lean-token-tools`. Not yet tested end to end inside Claude Code; the script was tested on synthetic transcripts in the observed format.
 
 Not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.
 
