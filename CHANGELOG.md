@@ -2,6 +2,8 @@
 
 ## 0.6.0
 - Added `/lean-token-setup:usage`: a read-only report of tokens per model (main thread and subagents) for the project's latest session, read from Claude Code's session and subagent transcripts. It reports what ran, not savings: a live "tokens saved" figure would need the same work run without the plugin, and a repricing estimate overshot the measured saving in our test (42% vs 30%). Not tested end to end inside Claude Code yet; the script was tested on synthetic transcripts in the format observed on a real install.
+- `usage` prints a bar for the share of tokens that ran on other models (measured). An opt-in `--price-ratio <R>` flag adds a clearly labeled tentative upper-bound estimate; it is never shown by default and is documented as overshooting in our test.
+- Community files: `CONTRIBUTING.md`, `SECURITY.md`, issue forms for bug reports and benchmark reports, a pull request template; README badges, navigation and a "Share your results" section.
 - Docs: added the `explorer` limit seen in real use (no `ls`; Glob results are capped, so it can return a partial folder list; check answers that claim to be complete).
 
 ## 0.5.0

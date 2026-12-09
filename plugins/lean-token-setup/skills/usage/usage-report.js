@@ -3,7 +3,9 @@
 // Reads only model names and token counts from transcript files (never message text).
 // Reports what RAN. It does not compute savings, costs or "what it would have cost".
 //
-// Usage: node usage-report.js [--session <id-prefix>] [--all] [--json] [--cwd <path>] [--dir <project-transcript-dir>]
+// Usage: node usage-report.js [--session <id-prefix>] [--all] [--json] [--price-ratio <R>] [--cwd <path>] [--dir <project-transcript-dir>]
+// --price-ratio R (opt-in, YOUR assumption: main-model price per token / other-model price per token) adds a
+// clearly labeled TENTATIVE estimate. It is never computed unless you pass it.
 // Default: the most recently modified session of the project in the current directory.
 "use strict";
 const fs = require("fs");
@@ -107,9 +109,19 @@ const mainRows = list.filter((r) => r.role === "main");
 const mainModel = mainRows.length ? mainRows.reduce((a, b) => (b.prompt > a.prompt ? b : a)).model : null;
 const other = list.filter((r) => r.model !== mainModel).reduce((a, r) => a + r.prompt, 0);
 const otherPct = total.prompt ? Math.round((100 * other) / total.prompt) : 0;
+const ratioArg = opt("--price-ratio");
+const ratio = ratioArg === undefined ? null : parseFloat(ratioArg);
+let estPct = null; // tentative upper-bound estimate; only when the user supplies a ratio
+if (ratio !== null && ratio > 1 && mainModel) {
+  const tok = (r) => r.prompt + r.output;
+  const otherT = list.filter((r) => r.model !== mainModel).reduce((a, r) => a + tok(r), 0);
+  const allT = list.reduce((a, r) => a + tok(r), 0);
+  estPct = allT ? Math.round((100 * otherT * (1 - 1 / ratio)) / allT) : 0;
+}
+const bar = (pct) => { const k = Math.max(0, Math.min(20, Math.round(pct / 5))); return "[" + "#".repeat(k) + "-".repeat(20 - k) + "] " + pct + "%"; };
 
 if (flag("--json")) {
-  console.log(JSON.stringify({ sessions: sessions.map((s) => s.id), subagentTranscripts: subFiles, mainModel, rows: list, total, shareOnOtherModelsPct: otherPct }, null, 2));
+  console.log(JSON.stringify({ sessions: sessions.map((s) => s.id), subagentTranscripts: subFiles, mainModel, rows: list, total, shareOnOtherModelsPct: otherPct, tentativeEstimate: estPct === null ? null : { upperBoundSavingPct: estPct, assumedPriceRatio: ratio, note: "assumes the same tokens would have been used; one test: estimate 42% vs measured 30%" } }, null, 2));
   process.exit(0);
 }
 const n = (x) => x.toLocaleString("en-US");
@@ -120,8 +132,14 @@ console.log(["Source".padEnd(9), "Model".padEnd(20), "Msgs".padStart(5), "Prompt
 for (const r of list) console.log([r.role.padEnd(9), short(r.model).padEnd(20), n(r.msgs).padStart(5), n(r.prompt).padStart(14), n(r.output).padStart(14)].join(" "));
 console.log("\nTotal prompt tokens: " + n(total.prompt) + "  (uncached input " + n(total.input) + ", cache read " + n(total.cacheRead) + ", cache creation " + n(total.cacheCreate) + ")");
 console.log("Total output tokens: " + n(total.output));
-if (mainModel) console.log("Prompt tokens on models other than the main thread's (" + short(mainModel) + "): " + otherPct + "%");
-console.log("\nNotes:\n- This shows what ran, not what was saved. No counterfactual or cost is computed; use /cost for cost.\n" +
+if (mainModel) console.log("Prompt tokens on models other than the main thread's (" + short(mainModel) + "):\n  " + bar(otherPct) + "   (measured)");
+if (ratioArg !== undefined && estPct === null) console.log("\n--price-ratio must be a number greater than 1 (and a main model must be present); no estimate shown.");
+if (estPct !== null) {
+  console.log("\nTENTATIVE ESTIMATE (opt-in, not a measurement):\n  " + bar(estPct) + "   upper bound on saving vs running everything on " + short(mainModel));
+  console.log("  Based on YOUR assumed price ratio of " + ratio + ":1 and the assumption that the same tokens would have been used without routing.");
+  console.log("  In our one test this method gave 42% where the measured saving was 30%. Treat it as an upper bound, not a result.");
+}
+console.log("\nNotes:\n- This shows what ran, not what was saved. Cost is never computed (use /cost). A savings estimate appears only if you pass --price-ratio, and then it is labeled tentative.\n" +
   "- \"Prompt tokens\" = input + cache read + cache creation, summed over every API message, so the fixed prefix is counted again on each turn.\n" +
   "- Messages are de-duplicated by message id (highest output count kept); not verified against every Claude Code version.\n" +
   "- A larger share on cheaper models is not by itself proof of lower cost or of equal quality. See benchmark/RESULTS.md.");

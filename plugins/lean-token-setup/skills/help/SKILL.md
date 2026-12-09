@@ -22,7 +22,8 @@ Print the text below to the user exactly as written. Do not run any tools and do
 
 **/lean-token-setup:usage**
 - Shows tokens used per model (main thread and subagents) in this project's latest session, from the transcripts.
-- Shows what ran, not what was saved. Helps you see whether subagent work really went to the cheaper models.
+- Shows what ran, not what was saved, with a bar for the share of tokens that ran on other models (measured).
+- Optional: add --price-ratio <R> (your own assumption of how many times pricier the main model is) for a tentative upper-bound estimate. In our one test that method said 42% where the measured saving was 30%.
 
 **/lean-token-setup:help**
 - Shows this page.

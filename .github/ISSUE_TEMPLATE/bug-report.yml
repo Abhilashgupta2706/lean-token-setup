@@ -1,0 +1,37 @@
+name: Bug report
+description: Something in the skills, scripts or docs is wrong or unclear.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please remove secrets, tokens and private paths before posting."
+  - type: input
+    id: cc_version
+    attributes:
+      label: Claude Code version
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Which part?
+      options:
+        - lean-token-setup skill
+        - lean-plugins skill
+        - usage command or script
+        - help
+        - benchmark scripts
+        - docs
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce (and OS, editor or terminal)

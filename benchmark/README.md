@@ -26,7 +26,9 @@ Goal: measure on YOUR repo whether the setup reduces usage. One published exampl
 
 `summarize.sh` was checked against real result files from the published run (it reproduces the token totals reported there). `run.sh` was tested only with a stand-in `claude` command; the published numbers came from an equivalent runner with the same flags, not from this script. Check the first output file before trusting a long batch.
 
-## Your results (send a PR)
+## Your results
+
+Easiest: open a **Benchmark report** issue on GitHub (a form asks for the fields below). Or send a pull request adding a row. Remove private names, paths and secrets first; "no change" results are welcome.
 
 | Date | Claude Code version | Repo size | Main model | Baseline prompt tokens | After prompt tokens | Spread in baseline | Quality notes |
 |------|---------------------|-----------|------------|------------------------|---------------------|--------------------|---------------|

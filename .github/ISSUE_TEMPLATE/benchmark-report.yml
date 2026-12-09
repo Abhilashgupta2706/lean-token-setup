@@ -1,0 +1,72 @@
+name: Benchmark report
+description: Share what you measured on your own project, including "no change" results.
+title: "[benchmark] "
+labels: ["benchmark-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Honest results help most, including ones where nothing changed.
+        **Remove private information first**: repo and company names, file paths, secrets, tokens.
+        Method: see [benchmark/README.md](https://github.com/Abhilashgupta2706/lean-token-setup/blob/main/benchmark/README.md). Work in a copy of your repo.
+  - type: input
+    id: cc_version
+    attributes:
+      label: Claude Code version
+      placeholder: e.g. 2.1.334
+    validations:
+      required: true
+  - type: input
+    id: main_model
+    attributes:
+      label: Main model and subagent setting
+      placeholder: e.g. opus main, CLAUDE_CODE_SUBAGENT_MODEL=sonnet
+    validations:
+      required: true
+  - type: input
+    id: repo_size
+    attributes:
+      label: Repo size and kind (no names)
+      placeholder: e.g. monorepo, 4 apps, ~30k files
+  - type: dropdown
+    id: applied
+    attributes:
+      label: What did you apply from the setup?
+      multiple: true
+      options:
+        - Subagent env var
+        - explorer / worker / reviewer agents
+        - CLAUDE.md changes
+        - lean-plugins (plugins disabled for the project)
+        - Other
+  - type: textarea
+    id: summary
+    attributes:
+      label: Output of summarize.sh (baseline and after)
+      description: Paste both tables. Redact anything private.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: spread
+    attributes:
+      label: Spread between your baseline runs
+      description: How much did identical baseline runs differ? A difference smaller than that is noise.
+  - type: textarea
+    id: quality
+    attributes:
+      label: Did the answers get better, worse or the same?
+  - type: textarea
+    id: confounds
+    attributes:
+      label: Anything that could distort the result
+      description: Memory or hook plugins, different tasks, different models, cache effects.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed private names, paths and secrets.
+          required: true
+        - label: I compared the same tasks and flags before and after.
+          required: true
