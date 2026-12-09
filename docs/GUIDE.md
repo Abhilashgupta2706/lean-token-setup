@@ -100,4 +100,14 @@ Context size is not the same as billed cost. Repeated fixed context is often cac
 - Never commit secrets. If `/lean-token-setup:lean-token-setup` or you notice credentials in tracked files, **rotate them first**, then move the new values to environment variables kept in an ignored file. Moving values alone does not remove them from git history.
 - Keep one project `CLAUDE.md` location (root or `.claude/`), not both.
 - Keep `CLAUDE.md` under about 200 lines (Anthropic's guidance); this repo targets under 60 and leaves files of about 50 lines or fewer alone.
-- Subagent savings show up when you delegate: name the `Explore` agent in your requests, and keep your main model in mind (the env var only helps when the main model is pricier than Sonnet).
+- Subagent savings show up when you delegate: name the `Explore` agent in your requests. The env var is unproven (see README).
+
+## 10. What to use when (what we measured, and what is only advice)
+
+Measured here (small samples, one repo, one machine; see `benchmark/RESULTS.md`):
+- **Searching or summarizing many folders or files:** say "Use the Explore agent, one per folder, in parallel ...". With the project `Explore` override this was cheaper in every run (about 2x with a light config, 4x with a heavy global setup). If you do not name it, Claude often does not delegate and nothing changes.
+- **Many large plugins enabled:** run `/lean-token-setup:lean-plugins` and disable the ones this project does not need. Disabling seven large plugins cut a trivial prompt's cost about 21%. Small plugins save little.
+- **Mechanical edits or reviews:** do them in the main thread. Our `worker` and `reviewer` agents cost more and were not better in small tests.
+- **Check what you spent:** `/lean-token-usage:usage` for tokens per model, and Claude Code's built-in `/usage` for cost and plan limits.
+
+Advice from Anthropic's docs that we did not measure: `/clear` between unrelated tasks, `/compact` at natural breaks, Sonnet for routine work and Opus only for hard reasoning, keep `CLAUDE.md` short, prefer CLI tools over MCP servers, disable unused MCP servers. In our own sessions the long conversation itself was usually the biggest cost, so these habits matter more than any setting here.

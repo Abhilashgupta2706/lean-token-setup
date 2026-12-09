@@ -32,7 +32,7 @@ Print the text below to the user exactly as written. Do not run any tools and do
 
 ## How to check it helped
 1. Run /context in a fresh chat before and after, and compare the numbers.
-2. Ask Claude to use the Explore agent by name, then, if you installed the separate lean-token-usage plugin, run /lean-token-usage:usage to see which models ran.
+2. Ask Claude to use the Explore agent by name (searching many folders or files in parallel is where it saved money in our tests; worker and reviewer did not), then, if you installed the separate lean-token-usage plugin, run /lean-token-usage:usage to see which models ran.
 3. Compare usage over several similar sessions. One measured example (results vary a lot by task) is in benchmark/RESULTS.md in the repo.
 
 ## What it cannot do

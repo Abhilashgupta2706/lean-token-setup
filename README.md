@@ -9,7 +9,7 @@
 A small, unofficial community tool for people who use **Claude Code** and want to spend fewer tokens. It is a skill (packaged as a plugin) that sets up a project once:
 
 1. **Audits `CLAUDE.md`.** That file is loaded every session, so size costs you every time. The skill backs up your file, sorts lines into keep / drop / move-to-docs, and only rewrites after you approve. If the file is already short (about 50 lines or fewer) it leaves it alone: in our test it was about 400 tokens, under 1% of the context.
-2. **Routes subagents to a cheaper model.** Sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` in project settings. Measured once with Opus as the main model: general subagents moved to Sonnet and a subagent-heavy task cost about 30% less (2 runs per arm). It does nothing if your main model is already Sonnet.
+2. **Routes subagents to a cheaper model.** Sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` in project settings. Mixed evidence: an early test (Opus main, 2 runs per arm) saw general subagents move to Sonnet and about 30% lower cost, but a later replication (Opus main, 5 runs per arm, later Claude Code build) saw only Opus run in every run and no cost difference ($2.89 vs $3.02). Treat it as unproven. The cause of the difference is not known. It does nothing if your main model is already Sonnet.
 3. **Adds three worker subagents with turn caps** (`Explore` on Haiku, `worker` and `reviewer` on Sonnet, each with `maxTurns`). The `Explore` file uses the exact name of Claude Code's built-in agent, so in this project it replaces the built-in one (a project file does; a plugin-shipped agent does not). When Claude delegated, runs with a Haiku explorer were cheaper in two small tests, but in 60 runs where the prompt named no agent, Claude never delegated and cost did not change. So name the agent in your requests; no saving is claimed otherwise.
 4. **Offers a terse rule set** (think first, keep it simple, surgical changes, verify) and a delegation brief template. The rules add a little to every session and their effect on quality was not measured, so they are optional.
 5. **Splits rules by area** when the repo has distinct parts (e.g. `frontend/` and `server/`): subfolder `CLAUDE.md` files and path-scoped rules load only when relevant.
@@ -66,9 +66,14 @@ One project, one machine, 2 to 3 runs per cell (full table and caveats: [benchma
 | What | Result |
 |---|---|
 | Plain prompt, no subagents | No detectable change. Everything the plugin adds or trims is tiny next to the ~85k tokens of fixed overhead. |
-| Trimming three plugins | No detectable saving here (expected about 1%). `CLAUDE.md` was left alone because all instruction files together were 0.7k tokens. |
+| Trimming three small plugins | No detectable saving (expected about 1%). `CLAUDE.md` was left alone because all instruction files together were 0.7k tokens. |
+| Trimming seven large plugins (about 11k always-on tokens in total), prompt "OK", Sonnet | $0.212 to $0.167 per run (about 21%; 5 runs per arm; cost ranges did not overlap, token ranges did). One trivial prompt, one machine. The saving depends on how big your enabled plugins are. |
 | Read-only fan-out using the Haiku `explorer` (older agent name) | About 60% cheaper when it was used (2 of 3 runs unprompted, 3 of 3 when named). One side detail was missed that earlier runs caught. A later 60-run test of unprompted small lookups showed no delegation and no cost difference. |
-| Opus main + subagent env var | About 30% cheaper on a subagent-heavy task; Sonnet only appeared when the variable was set (control arm run). |
+| Opus main + subagent env var | Early test: about 30% cheaper (2 runs per arm). Replication: no effect, only Opus ran, $2.89 vs $3.02 (5 runs per arm). Unproven. |
+| Project `Explore` override, prompt names Explore | Cheaper in every run on a fan-out task: with a heavy global setup Sonnet $0.33 vs $1.43 and Opus $0.59 vs $2.64; with a reduced config Sonnet $0.12 vs $0.28 (5 runs per cell, one repo, one machine). Prompts that did not name an agent: no difference. |
+| `worker` agent on an 8-file mechanical edit | Cost more (Sonnet $0.48 vs $0.33, Opus $0.78 vs $0.64); 4 of 5 passed against 5 of 5 without it. No benefit shown on this small task. |
+| `reviewer` agent on 3 planted bugs | All runs found all 3 bugs with or without it; it cost more (Sonnet $0.33 vs $0.26; Opus $2.50 vs $0.55, 3 runs). No benefit shown. |
+| The working and token rules in the CLAUDE.md template | No measured difference in bugs found or cost on the review task. |
 
 So in this test the benefit came from **routing subagent work**, not from shrinking the always-on files, and only on tasks that use subagents. Your numbers will differ.
 
