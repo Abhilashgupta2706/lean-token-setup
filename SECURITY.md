@@ -9,7 +9,7 @@ Please use GitHub's private vulnerability reporting for this repository (Securit
 ## Design limits worth knowing
 
 - The setup skill is written to back up files it changes and to wait for your approval before rewriting `CLAUDE.md` (it is an AI instruction, so check what it proposes before saying yes).
-- The setup skill's optional global step edits files outside your project (`~/.claude/CLAUDE.md`, and it may create `~/.claude/agents/explorer.md`). It is written to ask first and back up first. It adds instructions that affect every project, so read the block before you agree.
+- The setup skill's optional global step edits files outside your project (`~/.claude/CLAUDE.md` only; it no longer creates a user-level agent file, though 0.8.0 could have created `~/.claude/agents/explorer.md`). It is written to ask first and back up first. It adds instructions that affect every project, so read the block before you agree.
 - `lean-plugins` only applies project-local changes you approve, and never uninstalls anything.
 - The `lean-token-usage` plugin's script reads only model names and token counts from your local Claude Code transcripts and prints no message text. It makes no network requests.
 - Review any plugin or skill before installing it: updating a third-party plugin runs new code from its author.

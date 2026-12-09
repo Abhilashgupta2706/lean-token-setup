@@ -10,9 +10,9 @@ Print the text below to the user exactly as written. Do not run any tools and do
 
 **/lean-token-setup:lean-token-setup** (run once per project)
 - Audits and slims CLAUDE.md (makes a backup, asks before rewriting).
-- Sets subagents to default to Sonnet and adds three small agents with turn caps: explorer (Haiku), worker and reviewer (Sonnet).
+- Sets subagents to default to Sonnet and adds three small agents with turn caps: a project `Explore` agent on Haiku (it replaces the built-in Explore in this project), plus worker and reviewer (Sonnet).
 - Reports other always-on overhead (plugins, MCP servers, skills) without changing it.
-- Optional, asks first: adds a short delegation rule to your user-level ~/.claude/CLAUDE.md (and an explorer agent in ~/.claude/agents) so every project sends read-heavy work to the cheap explorer and keeps design in the main thread. It adds about 150 tokens to every session, is advice the model can ignore, and its effect is not measured yet. Undo by deleting the text between its markers.
+- Optional, asks first: adds a short delegation rule to your user-level ~/.claude/CLAUDE.md so every project is told to send read-heavy work to the Explore agent by name and keep design in the main thread. It adds about 150 tokens to every session, is advice the model can ignore, and its effect is not measured yet. Undo by deleting the text between its markers.
 - Helps mainly on tasks that use subagents (cheaper models, smaller read-only agents, turn caps). Little change is expected for plain chats without subagents.
 
 **/lean-token-setup:lean-plugins** (once per project, then whenever you like)
@@ -32,7 +32,7 @@ Print the text below to the user exactly as written. Do not run any tools and do
 
 ## How to check it helped
 1. Run /context in a fresh chat before and after, and compare the numbers.
-2. Ask Claude to use the explorer agent by name, then, if you installed the separate lean-token-usage plugin, run /lean-token-usage:usage to see which models ran.
+2. Ask Claude to use the Explore agent by name, then, if you installed the separate lean-token-usage plugin, run /lean-token-usage:usage to see which models ran.
 3. Compare usage over several similar sessions. One measured example (results vary a lot by task) is in benchmark/RESULTS.md in the repo.
 
 ## What it cannot do

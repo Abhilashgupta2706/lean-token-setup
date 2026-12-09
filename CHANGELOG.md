@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.1 (lean-token-setup)
+- Corrected a claim: `CLAUDE_CODE_SUBAGENT_MODEL` does NOT change the built-in `Explore` agent (Anthropic's Subagents docs say so; a 3-run test on Claude Code 2.1.334 agreed).
+- Step 4 now writes a project agent named `Explore` (Haiku, `omitClaudeMd: true`, tools Read/Grep/Glob/Bash) instead of `explorer`, because only a project or user agent with that exact name overrides the built-in one. In the same test a plugin-shipped `Explore` did not override it. A project `explorer.md` from an older version is left alone.
+- Step 2d no longer creates `~/.claude/agents/explorer.md` (a user-level override was not tested). The global rule now names `Explore`.
+- Measured, not a saving claim: when the prompt named Explore, Haiku ran and 3 runs cost about 30% less than the built-in (cause not established). In 60 runs where the prompt named no agent (Sonnet and Opus, public express repo, one Windows machine, 5 runs per cell), nothing was delegated and costs were equal within the spread. The override can only save money when Claude delegates.
+- Not yet tested: delegation-heavy tasks at n>=5, user-level override, other OSes, answer quality on large tasks.
+
 ## 0.1.2 (lean-token-usage)
 - The `usage` skill now tells Claude to print the script's complete output unchanged inside one code block and nothing else. In real use Claude had paraphrased the report into bullets and dropped a line. The script itself is unchanged.
 

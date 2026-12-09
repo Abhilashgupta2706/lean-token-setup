@@ -2,19 +2,19 @@
 
 Unofficial community plugin for Claude Code that helps cut token use. It adds three commands:
 
-- `/lean-token-setup:lean-token-setup` audits `CLAUDE.md`, routes subagents to cheaper models and adds three small subagents with turn caps (`explorer`, `worker`, `reviewer`). Optionally, and only after you say yes, it also adds a short delegation rule to your user-level `~/.claude/CLAUDE.md` (and an `explorer` agent in `~/.claude/agents/`) so every project sends read-heavy work to the cheap `explorer`.
+- `/lean-token-setup:lean-token-setup` audits `CLAUDE.md`, routes subagents to cheaper models and adds three small subagents with turn caps (`Explore` on Haiku, which replaces the built-in Explore in that project, plus `worker` and `reviewer`). Optionally, and only after you say yes, it also adds a short delegation rule to your user-level `~/.claude/CLAUDE.md` telling Claude to name the `Explore` agent for read-heavy work.
 - `/lean-token-setup:lean-plugins` lists installed plugins with their token cost and disables the ones you approve for the current project only.
 - `/lean-token-setup:help` explains every command.
 
 The plugin contains only skills: no scripts, hooks or MCP servers. The skills tell Claude to read and, after your approval, edit files in your project (and, for the optional global rule, in `~/.claude/`) and run `claude plugin` commands. It collects no data; see [PRIVACY.md](https://github.com/Abhilashgupta2706/lean-token-setup/blob/main/PRIVACY.md).
 
-The global rule adds about 150 tokens to every session, is advice the model may ignore, and its effect has not been measured yet. It tells Claude not to split design or interdependent work. To undo it, delete the text between its two marker comments and delete `~/.claude/agents/explorer.md`.
+The global rule adds about 150 tokens to every session, is advice the model may ignore, and its effect has not been measured yet. It tells Claude not to split design or interdependent work. To undo it, delete the text between its two marker comments (version 0.8.0 could also create `~/.claude/agents/explorer.md`; that file can be deleted).
 
 ## Example prompts
 
 1. Run `/lean-token-setup:lean-token-setup`, then reply "Show me the keep, drop and move list for CLAUDE.md first; do not rewrite anything until I say yes." Claude backs up the file and waits for your approval.
 2. Run `/lean-token-setup:lean-plugins`. Claude lists your installed plugins with their token cost and proposes which to disable for this project only. Then say "disable <plugin> here" for one you approve, or "enable <plugin> here" to undo it.
-3. After setup, ask "Use the explorer agent to find where the login handler is defined." The `explorer` agent searches on a cheaper model and returns file paths and a short summary.
+3. After setup, ask "Use the Explore agent to find where the login handler is defined." In this project `Explore` runs on Haiku and returns file paths and a short summary. Claude did not delegate unless the prompt named an agent in our tests, so name it.
 4. Run `/lean-token-setup:help` to print what every command does and what it cannot do.
 
 Changes to plugins take effect after `/reload-plugins` or a restart.
