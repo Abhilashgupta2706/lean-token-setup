@@ -14,6 +14,13 @@ A small, unofficial community tool for people who use **Claude Code** and want t
 
 Not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.
 
+## Docs
+
+- **[docs/GUIDE.md](docs/GUIDE.md)**: step-by-step setup, how to check it worked, what to check, scope, undo.
+- **[docs/FAQ.md](docs/FAQ.md)**: common questions and doubts, with honest answers.
+- **[benchmark/](benchmark/README.md)**: protocol and scripts to measure your own savings.
+- **[CHANGELOG.md](CHANGELOG.md)**
+
 ## Install
 
 **As a plugin**

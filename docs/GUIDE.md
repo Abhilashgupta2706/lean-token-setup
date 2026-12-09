@@ -1,0 +1,98 @@
+# Guide: set up, check, and measure
+
+Step-by-step, in order. Nothing here claims a savings number. You measure your own.
+
+## 0. Before you start: take a baseline
+
+1. Open your project in Claude Code and start a fresh chat.
+2. Run `/context` and write down the numbers for: total, CLAUDE.md ("Memory files"), MCP tools, MCP server instructions, Skills, Custom agents, Messages.
+
+Without this "before" you cannot tell whether anything helped.
+
+## 1. Install (once per machine)
+
+In a terminal (this also works when your editor panel does not accept `/plugin`):
+
+```
+claude plugin marketplace add Abhilashgupta2706/lean-token-setup
+claude plugin install lean-token-setup@lean-token-tools
+```
+
+Start a new chat. Type `/` and look for `lean-token-setup:lean-token-setup` and `lean-token-setup:lean-plugins`.
+
+## 2. Update later
+
+```
+claude plugin marketplace update lean-token-tools
+claude plugin update lean-token-setup@lean-token-tools
+```
+
+Then start a new chat. Background auto-update is a Claude Code setting that is off by default for third-party marketplaces; you turn it on yourself in `/plugin` (Marketplaces) or the editor's Manage plugins dialog. Updating a third-party plugin runs new code from its author, so check what changed first.
+
+## 3. Run the project setup (once per project)
+
+In the project, run `/lean-token-setup:lean-token-setup`. It will:
+
+- audit `CLAUDE.md`, `.claude/settings.json` and `.claude/agents/`, and report sizes;
+- back up anything it will change (`.bak`);
+- show a keep / drop / move list and **wait for your yes**;
+- write a short `CLAUDE.md`, set `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` in project settings, and add `explorer` (Haiku), `worker` and `reviewer` (Sonnet) agents with turn caps;
+- report other always-on overhead (plugins, MCP servers, skills) without changing it.
+
+It is safe to re-run. If everything is already in place it changes nothing.
+
+## 4. Trim plugins for this project
+
+Run `/lean-token-setup:lean-plugins`. It lists installed plugins with their token cost and proposes keep / disable for this project. Approve plugin by plugin. It applies with `--scope local`, so **only this project** changes (see scope below). Then reload (`/reload-plugins`, or reload the editor window and open a new chat).
+
+To change one later, just say "enable X here" or "disable X here".
+
+## 5. Check that it worked
+
+| Check | How | What good looks like |
+|---|---|---|
+| Files exist | Look for `CLAUDE.md` (root), `.claude/settings.json`, `.claude/agents/{explorer,worker,reviewer}.md` | All present |
+| Settings key | Open `.claude/settings.json` | `env` contains `CLAUDE_CODE_SUBAGENT_MODEL` = `sonnet` |
+| Context | Fresh chat, run `/context`, compare with your baseline | Lower Skills / plugin lines; MCP unchanged until you trim connectors |
+| Subagent model | Ask Claude to use the `explorer` agent on something small, then open the newest subagent transcript and search for `"model"` | Haiku for `explorer` |
+| Turn cap | Give an agent an oversized task | It stops with a partial result instead of looping |
+| Real usage | Compare usage over several similar sessions, or run `benchmark/` | A clear, repeatable difference |
+
+Subagent transcripts have been reported at `~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl` (path seen in a public bug report; it can vary by version).
+
+There are public bug reports about the subagent model env var interacting with a subagent's own `model` field. **Always verify which model actually ran.**
+
+## 6. Where tokens actually go (what `/context` shows)
+
+| Category | Can this repo change it? |
+|---|---|
+| Project/user `CLAUDE.md` and memory files | Yes, but often already small |
+| MCP tools and MCP server instructions | Not by this repo. Review with `claude mcp list` and remove or disable servers you do not need for the project |
+| Skills and plugins | Yes, via `lean-plugins` (per project) |
+| Custom agents | Tiny (tens of tokens each) |
+| System prompt and system tools | No, built in |
+| Messages | Grows as you work. Use `/clear` between unrelated tasks |
+| Main model | Your choice. Opus costs more than Sonnet; switch with `/model` |
+
+In one project we looked at, the memory files were under 1k tokens (0.2% of the window), while MCP tools and skills were roughly half of the always-loaded context. That is one example, not a rule: check your own `/context`.
+
+Context size is not the same as billed cost. Repeated fixed context is often cached, so do not convert these numbers directly into a bill or a limit percentage.
+
+## 7. Scope: project vs global
+
+- `lean-plugins` uses `--scope local`. It writes `.claude/settings.local.json` in the current project and leaves the plugin installed. Other projects are unaffected.
+- A command run without `--scope local` (or with `--scope user`) changes your user settings and affects every project. The skills never do that.
+- Add `.claude/settings.local.json` to `.gitignore`; it is personal.
+- Plugin hot-loading is not possible: a change applies after a reload or restart.
+
+## 8. Undo
+
+- Re-enable a plugin here: `claude plugin enable <name> --scope local`.
+- Restore a rewritten file: use the `.bak` copy, or `git checkout -- CLAUDE.md` if the old one was committed.
+- Remove the setup entirely: `claude plugin uninstall lean-token-setup@lean-token-tools`.
+
+## 9. Housekeeping while you are here
+
+- Never commit secrets. If `/lean-token-setup:lean-token-setup` or you notice credentials in tracked files, **rotate them first**, then move the new values to environment variables kept in an ignored file. Moving values alone does not remove them from git history.
+- Keep one project `CLAUDE.md` location (root or `.claude/`), not both.
+- Keep `CLAUDE.md` under about 200 lines (Anthropic's guidance); this repo targets under 60.
