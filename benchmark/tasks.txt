@@ -1,0 +1,5 @@
+Find where configuration is loaded in this repo and summarize it in 10 bullets. Do not edit anything.
+List every TODO comment in this repo with file and line.
+Add a unit test for the smallest pure function you can find, and run it.
+Rename one clearly local variable to a clearer name and run the project's tests.
+Review the last commit for bugs and list concrete risks.

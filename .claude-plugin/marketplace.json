@@ -1,0 +1,12 @@
+{
+  "name": "lean-token-tools",
+  "description": "Unofficial community tools to reduce Claude Code token usage",
+  "owner": { "name": "Abhilash Gupta" },
+  "plugins": [
+    {
+      "name": "lean-token-setup",
+      "source": "./plugins/lean-token-setup",
+      "description": "One-time project setup: slim CLAUDE.md, route subagents to cheaper models, cap subagent turns"
+    }
+  ]
+}

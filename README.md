@@ -1,2 +1,49 @@
 # lean-token-setup
-Unofficial Claude Code skill/plugin: slim CLAUDE.md, route subagents to cheaper models, cap subagent turns. Benchmark protocol included.
+
+A small, unofficial community tool for people who use **Claude Code** and want to spend fewer tokens. It is a skill (packaged as a plugin) that sets up a project once:
+
+1. **Audits and slims `CLAUDE.md`.** That file is loaded every session, so size costs you every time. The skill backs up your file, sorts lines into keep / drop / move-to-docs, and only rewrites after you approve.
+2. **Routes subagents to cheaper models.** Sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` in project settings.
+3. **Adds three worker subagents with turn caps** (`explorer` on Haiku, `worker` and `reviewer` on Sonnet, each with `maxTurns`).
+4. **Adds a terse rule set** (think first, keep it simple, surgical changes, verify) and a delegation brief template.
+
+Not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.
+
+## Install
+
+**As a plugin**
+
+```
+/plugin marketplace add Abhilashgupta2706/lean-token-setup
+/plugin install lean-token-setup@lean-token-tools
+```
+
+Then run the skill from your project (the plugin prefix is the plugin name): `/lean-token-setup:lean-token-setup`
+
+**As a plain skill (no plugin)**
+
+Copy `plugins/lean-token-setup/skills/lean-token-setup/` into `~/.claude/skills/` (all projects) or `<project>/.claude/skills/` (one project).
+
+**Manual (no skill at all)**
+
+Copy files from `templates/`: `CLAUDE.md` into your project root, `agents/*.md` into `.claude/agents/`, and merge `settings.json` into `.claude/settings.json`.
+
+## Why the design is "installer skill + tiny files"
+
+A `CLAUDE.md` is always in context. A skill only adds its name and description until you invoke it. So the skill does the one-time work and the files it leaves behind stay small. Claude Code's own plugin inspector reports this plugin at about 56 tokens always-on and about 1.2k tokens when invoked (an estimate from the tool, not a billing figure).
+
+## What is NOT proven
+
+- **No savings number is claimed.** Nobody has measured it here yet. `benchmark/` has a protocol and scripts so you can measure on your own repo; please send a PR with your results.
+- **Cheaper models can do worse work.** Haiku/Sonnet subagents are fine for searching and mechanical edits, but switch an agent's `model` to `opus` or `inherit` if it needs real reasoning.
+- **The subagent env var has had bug reports** when combined with a subagent's own `model` field. After setup, check a subagent transcript to confirm which model ran.
+- **Rules in `CLAUDE.md` are advice**, and the model may ignore them. `maxTurns` and the model setting are enforced by the tool.
+- Tested against Claude Code 2.1.340 (plugin validation and local install only). Settings and field names change between versions; check the current docs.
+
+## Credits
+
+The four working rules are a short paraphrase in the spirit of the widely shared community `CLAUDE.md` inspired by Andrej Karpathy's public remarks on LLM coding pitfalls (MIT-licensed repo; this project is not affiliated with Karpathy or that repo). Token-saving tactics here (slim `CLAUDE.md`, cheaper subagent models, scoped briefs) are common community practice.
+
+## License
+
+MIT. See `LICENSE`.
