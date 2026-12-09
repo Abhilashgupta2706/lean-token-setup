@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+- Added `/lean-token-setup:usage`: a read-only report of tokens per model (main thread and subagents) for the project's latest session, read from Claude Code's session and subagent transcripts. It reports what ran, not savings: a live "tokens saved" figure would need the same work run without the plugin, and a repricing estimate overshot the measured saving in our test (42% vs 30%). Not tested end to end inside Claude Code yet; the script was tested on synthetic transcripts in the format observed on a real install.
+- Docs: added the `explorer` limit seen in real use (no `ls`; Glob results are capped, so it can return a partial folder list; check answers that claim to be complete).
+
 ## 0.5.0
 - First real measurement, published in `benchmark/RESULTS.md` with its limits (one project, 2 to 3 runs per cell).
 - Skill: skips the `CLAUDE.md` rewrite when the file is already short (about 50 lines or fewer); the working and token rules are now offered as optional because their cost is known and their benefit is not.

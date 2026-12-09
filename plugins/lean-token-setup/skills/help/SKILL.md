@@ -20,12 +20,16 @@ Print the text below to the user exactly as written. Do not run any tools and do
 - Say "enable X here" or "disable X here" at any time. It can also check for plugin updates (asks first) and restore everything.
 - Helps by loading fewer plugin descriptions and tools each session.
 
+**/lean-token-setup:usage**
+- Shows tokens used per model (main thread and subagents) in this project's latest session, from the transcripts.
+- Shows what ran, not what was saved. Helps you see whether subagent work really went to the cheaper models.
+
 **/lean-token-setup:help**
 - Shows this page.
 
 ## How to check it helped
 1. Run /context in a fresh chat before and after, and compare the numbers.
-2. Ask Claude to use the explorer agent, then check its subagent transcript for the model it ran on.
+2. Ask Claude to use the explorer agent by name, then run /lean-token-setup:usage to see which models ran.
 3. Compare usage over several similar sessions. One measured example (results vary a lot by task) is in benchmark/RESULTS.md in the repo.
 
 ## What it cannot do
