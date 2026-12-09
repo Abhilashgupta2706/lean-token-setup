@@ -1,0 +1,37 @@
+---
+name: help
+description: Show what every lean-token-setup command does and how it helps.
+disable-model-invocation: true
+---
+
+Print the text below to the user exactly as written. Do not run any tools and do not add commentary before or after it.
+
+# lean-token-setup: what each command does
+
+**/lean-token-setup:lean-token-setup** (run once per project)
+- Audits and slims CLAUDE.md (makes a backup, asks before rewriting).
+- Sets subagents to default to Sonnet and adds three small agents with turn caps: explorer (Haiku), worker and reviewer (Sonnet).
+- Reports other always-on overhead (plugins, MCP servers, skills) without changing it.
+- Helps by shrinking what loads every session, sending routine work to cheaper models, and stopping runaway subagent loops.
+
+**/lean-token-setup:lean-plugins** (once per project, then whenever you like)
+- Lists installed plugins with their token cost and proposes keep or disable for THIS project.
+- Applies only what you approve, project-local, so other projects keep their plugins. Nothing is uninstalled.
+- Say "enable X here" or "disable X here" at any time. It can also check for plugin updates (asks first) and restore everything.
+- Helps by loading fewer plugin descriptions and tools each session.
+
+**/lean-token-setup:help**
+- Shows this page.
+
+## How to check it helped
+1. Run /context in a fresh chat before and after, and compare the numbers.
+2. Ask Claude to use the explorer agent, then check its subagent transcript for the model it ran on.
+3. Compare usage over several similar sessions. No savings number is claimed by this tool.
+
+## What it cannot do
+- It does not change MCP connectors, personal skills in ~/.claude/skills, system tools, or conversation length. Use claude mcp list, the /skills menu, and /clear for those.
+- Plugin changes apply after /reload-plugins or a restart, never mid-session.
+- Cheaper models can lower quality on hard reasoning. Switch an agent's model to opus or inherit if needed.
+
+## More
+Full guide and FAQ: https://github.com/Abhilashgupta2706/lean-token-setup (docs/GUIDE.md and docs/FAQ.md)

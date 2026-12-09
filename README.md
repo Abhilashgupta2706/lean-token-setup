@@ -12,6 +12,8 @@ A small, unofficial community tool for people who use **Claude Code** and want t
 
 **Second skill: `lean-plugins`** (per-project plugin profile). It lists your installed plugins with their token cost, proposes which to disable for the current project, and applies it with project-local scope so other projects are untouched. You can say "enable X here" or "disable X here" at any time, and it can check for plugin updates (it always asks first). Limits: changes take effect after `/reload-plugins` or a restart (a plugin cannot be hot-loaded mid-session), and background auto-update is a Claude Code setting that you control, not this repo. Run it with `/lean-token-setup:lean-plugins`.
 
+**Help: `/lean-token-setup:help`** prints what every command does and how it helps. It is marked so its description stays out of context; the plugin inspector estimates about 20 tokens always-on for it.
+
 Not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.
 
 ## Docs

@@ -1,7 +1,7 @@
 {
   "name": "lean-token-setup",
   "description": "One-time project setup that audits and slims CLAUDE.md, routes subagents to cheaper models with turn caps, and adds terse coding rules to cut token use.",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "author": { "name": "Abhilash Gupta" },
   "license": "MIT",
   "keywords": ["tokens", "cost", "subagents", "claude-md"]
