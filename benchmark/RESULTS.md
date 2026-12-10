@@ -120,3 +120,17 @@ Limits: one repo, one machine, small n; every folder had a test file so that par
 | | short vs detailed briefs to Explore | Sonnet $0.356 vs $0.337; Opus $0.638 vs $0.650 |
 
 All answers were correct except one nested run where the lead's table was wrong for 10 of 12 files and the main agent re-checked it. Each Explore agent costs about 40-50k tokens regardless of brief. A Sonnet main thread with Haiku Explore cost about $0.34 against about $0.64 for an Opus main thread, so the main thread's model was the largest lever here. Limits: one machine, small n, short tasks; Opus and multi-turn cells have 3 runs; CLI cost for `--continue` sessions is cumulative per session.
+
+### Rounds 9 and 10 (Claude Code 2.1.341, date-fns v4.4.0, one Windows machine, reduced config; n=4 per cell)
+
+| Test | Arm | Cost (mean) | Correct |
+|---|---|---|---|
+| Advisor, 8-bug fix | Sonnet alone | $0.174 | 4/4 |
+| | Sonnet + `--advisor opus` | $0.223 | 4/4; advisor called 0 of 4 |
+| Advisor, multi-file `roundingMethod` | Sonnet alone | $0.574 | 4/4 |
+| | + advisor | $0.578 | 4/4; advisor called 0 of 4 |
+| Effort, 8-bug fix | Sonnet default (medium) / low / Opus default | $0.172 / $0.173 / $0.441 | 4/4 each |
+| Effort, multi-file | Sonnet default / low | $0.526 / $0.386 | 4/4 / 3/4 (one low run failed on a denied script) |
+| Effort, 20-folder fan-out naming Explore | Sonnet default / low / Opus default | $0.236 / $0.230 / $0.409 | 4/4 each; 20 Haiku subagents per run |
+
+The advisor was attached in every advisor run (one smoke test that told Sonnet to consult it made 1 call). Limits: easy tasks at ceiling, no test runner (behaviour checkers), Sonnet 5.5 and Opus 5.5 only, your own default effort (xhigh) not tested.

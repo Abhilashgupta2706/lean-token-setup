@@ -22,7 +22,26 @@ Slash commands are run by the user, not by you. Ask them to run `/context` in a 
 4. Classify each CLAUDE.md line: KEEP (project facts: stack, commands, paths, conventions), DROP (duplicates, stale notes, long prose, generic advice, changelogs, anything derivable by reading the repo), MOVE (long reference docs go to `docs/*.md`, mentioned in one line, read only when needed).
 5. Show the user the KEEP/DROP/MOVE summary and wait for a yes before rewriting.
 
-## Step 2: Rewrite CLAUDE.md (target: under 60 lines)
+## Step 1b: The project CLAUDE.md token-habits block (always offer this)
+Write money amounts in this block as `USD 0.65`, never with a dollar sign directly before a digit: Claude Code treats a dollar sign plus a number in a skill as a placeholder for the words typed after the command, which corrupted the text in testing.
+CLAUDE.md is the file Claude reads every session, so the plugin puts its short guidance there. The block below is under 12 lines, contains only measured guidance (each line says measured or Anthropic's advice), and has no "Opus is the brain" or worker rule because our tests did not support those. Respect Step -1 first (home directory).
+1. Look for `./CLAUDE.md` and `./.claude/CLAUDE.md` (use whichever exists; if both exist, ask which one).
+2. If the file already contains `<!-- lean-token-setup:project:start -->`: replace only the text between the start and end markers with the current block, and tell the user (a re-run updates the block and nothing else).
+3. If no CLAUDE.md exists: create `./CLAUDE.md` containing the block, then a `# Project facts` heading with the stack, run/test/build commands and key paths ONLY if you can read them from the repo (package.json, README, Makefile); never invent them, and mark unknown lines `<fill in>`. Tell the user what you created.
+4. If a CLAUDE.md exists without our markers, ask the user to choose ONE (make the `<name>.bak` copy only when they pick (a) or (b), never for (c); do nothing until they answer): (a) add the block at the TOP of the existing file, leaving every other line unchanged (recommended); (b) overwrite the file with the block plus project facts you can read from the repo (the old content stays in the .bak); (c) skip and leave it alone. 
+5. Say plainly: the block adds about 200 tokens to every session; it is advice the model may follow or ignore, and its effect as a whole has not been measured. To remove it, delete the lines between the markers.
+```
+<!-- lean-token-setup:project:start -->
+## Token habits (lean-token-setup)
+- Normal work: stay on Sonnet at the default effort. Measured: an Opus main thread cost 1.7 to 2.6 times as much for the same results. Switch with /model opus only for hard design or reasoning.
+- Reading or searching many files or folders: use the Explore agent by name, one per folder, in parallel. Measured: this was the one big saving (for example USD 0.65 vs USD 3.35 on 20 folders).
+- Small edits, reviews and quick questions: do them in the main thread, no subagents (worker and reviewer agents cost more in our tests).
+- Effort: low showed no clear saving in our tests. Avoid max and xhigh for routine work (Anthropic's advice that max can overthink; we did not measure xhigh).
+- Between unrelated tasks use /clear; on long ones use /compact (Anthropic's advice, not measured by us).
+<!-- lean-token-setup:project:end -->
+```
+
+## Step 2: Slim the rest of CLAUDE.md (optional, after Step 1b)
 **Gate: if the existing CLAUDE.md is already short (about 50 lines or fewer), do NOT rewrite it.** In measured use a small file was under 1% of the fixed context, and a rewrite that adds the blocks below makes it longer. Report its size, offer to add only project facts that are missing, and offer the working rules and token rules below as optional: they add roughly 150 tokens to every session, and their effect on answer quality was not measured. Skip the rest of this step unless the user says yes.
 
 - Project facts (kept from the audit): stack, run/test/build commands, key paths.
@@ -113,7 +132,7 @@ maxTurns: 15
 ---
 Review only the stated scope. List concrete bugs and risks with file:line. No style nitpicks.
 ```
-If the user asks for them, tell them: worker, 8-file edit Sonnet $0.48 vs $0.33 and 40-file edit $0.79 vs $0.60 (all correct either way); reviewer, planted bugs all found either way, Sonnet $0.33 vs $0.26 and $0.34 vs $0.26, Opus $2.50 vs $0.55. Recommend skipping them unless they have a task that fits. Tell the user: if a subagent does real reasoning (hard debugging, architecture), switch its `model` to `opus` or `inherit`; cheaper models can lower quality there. In an earlier test a read-only fan-out was about 60% cheaper with a Haiku explorer when it was used, but a side detail that all baseline runs noticed was missed in all later runs (cause not established). Use `Explore` for lookups, not judgment. The older read-only version (Read, Grep, Glob only) had no `ls`, and Glob results are capped, so in one real run it listed only 3 of a repo's top-level folders; the version above adds Bash for that, but verify answers that claim to be complete.
+If the user asks for them, tell them: worker, 8-file edit Sonnet USD 0.48 vs USD 0.33 and 40-file edit USD 0.79 vs USD 0.60 (all correct either way); reviewer, planted bugs all found either way, Sonnet USD 0.33 vs USD 0.26 and USD 0.34 vs USD 0.26, Opus USD 2.50 vs USD 0.55. Recommend skipping them unless they have a task that fits. Tell the user: if a subagent does real reasoning (hard debugging, architecture), switch its `model` to `opus` or `inherit`; cheaper models can lower quality there. In an earlier test a read-only fan-out was about 60% cheaper with a Haiku explorer when it was used, but a side detail that all baseline runs noticed was missed in all later runs (cause not established). Use `Explore` for lookups, not judgment. The older read-only version (Read, Grep, Glob only) had no `ls`, and Glob results are capped, so in one real run it listed only 3 of a repo's top-level folders; the version above adds Bash for that, but verify answers that claim to be complete.
 
 ## Step 5: Brief template (when delegating)
 Every brief contains: Goal (one sentence), Read (exact files or dirs), Do (numbered, minimal), Check (command that proves done), Stop when (condition). Name the agent explicitly ("Use the Explore agent to ..."); in our tests Claude did not delegate at all unless an agent was named. Never paste the whole conversation; every subagent starts with zero context.
