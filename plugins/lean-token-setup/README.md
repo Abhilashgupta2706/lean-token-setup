@@ -3,6 +3,7 @@
 Unofficial community plugin for Claude Code that helps cut token use. It adds three commands:
 
 - `/lean-token-setup:lean-token-setup` audits `CLAUDE.md`, adds a project `Explore` agent on Haiku with a turn cap (it replaces the built-in Explore in that project). The env var, `worker` and `reviewer` are optional extras, off by default. Optionally, and only after you say yes, it also adds a short delegation rule to your user-level `~/.claude/CLAUDE.md` telling Claude to name the `Explore` agent for read-heavy work.
+- `/lean-token-setup:update` updates the plugins (asks first) and offers to remove leftovers from version 0.8.0, one item at a time.
 - `/lean-token-setup:lean-plugins` lists installed plugins with their token cost and disables the ones you approve for the current project only.
 - `/lean-token-setup:help` explains every command.
 
@@ -29,3 +30,12 @@ claude plugin install lean-token-setup@lean-token-tools
 ```
 
 Not affiliated with or endorsed by Anthropic. MIT licensed.
+
+## Update from a terminal
+```
+claude plugin marketplace update lean-token-tools
+claude plugin list
+claude plugin update lean-token-setup@lean-token-tools
+claude plugin update lean-token-usage@lean-token-tools
+```
+These are plain arguments, so they are identical in PowerShell, cmd, bash and zsh. Run them in a normal terminal, then restart Claude Code (or `/reload-plugins` inside a session). In scripts without a terminal add `--yes` to `claude plugin update`. `claude plugin update` takes `--scope user|project|local` if the plugin is installed in more than one scope (default: auto-detect). Checked against `claude plugin --help` on Claude Code 2.1.341, and run in Windows PowerShell 5.1 (lean-token-setup 0.8.0 to 0.8.1; not run in cmd, bash or zsh).

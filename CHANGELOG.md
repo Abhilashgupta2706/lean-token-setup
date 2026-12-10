@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.2 (lean-token-setup)
+- New skill `/lean-token-setup:update`: refreshes the marketplace, shows installed versions, updates only what the user approves, and offers to remove 0.8.0 leftovers (worker, reviewer, the env var, the global `explorer` rule and file), asking before each item. Added to `help`, the README and the docs.
+- Results of three more rounds (Claude Code 2.1.341, one Windows machine, small n; tables in `benchmark/RESULTS.md`): (6) with no agent named in the prompt, the override alone delegated 0 of 8 runs; adding a CLAUDE.md rule naming Explore delegated 5 of 8, but delegating cost more on short lookups ($0.31-0.34 vs about $0.23); a prompt hook delegated 1 of 8. (7) Three-turn sessions on large files: the rule made no cost difference (Sonnet $0.384 vs $0.393; Opus $0.702 vs $0.708, 3 runs). (8) Nested subagents (Opus, then a Sonnet lead, then 12 Haiku Explore) work by default and cost $0.62, the same as Opus using Explore directly ($0.64); in one run the lead's table was wrong for 10 of 12 files. Longer briefs made no difference. Decision: no always-on delegation rule and no layered design in the default setup.
+
 ## 0.8.1 (lean-token-setup)
 - Corrected a claim: `CLAUDE_CODE_SUBAGENT_MODEL` does NOT change the built-in `Explore` agent (Anthropic's Subagents docs say so; a 3-run test on Claude Code 2.1.334 agreed).
 - Step 4 now writes a project agent named `Explore` (Haiku, `omitClaudeMd: true`, tools Read/Grep/Glob/Bash) instead of `explorer`, because only a project or user agent with that exact name overrides the built-in one. In the same test a plugin-shipped `Explore` did not override it. A project `explorer.md` from an older version is left alone.

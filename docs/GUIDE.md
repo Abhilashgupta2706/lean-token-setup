@@ -18,7 +18,7 @@ claude plugin marketplace add Abhilashgupta2706/lean-token-setup
 claude plugin install lean-token-setup@lean-token-tools
 ```
 
-Start a new chat. Type `/` and look for `lean-token-setup:lean-token-setup`, `lean-token-setup:lean-plugins` and `lean-token-setup:help` (the last one prints what every command does).
+Start a new chat. Type `/` and look for `lean-token-setup:lean-token-setup`, `lean-token-setup:lean-plugins`, `lean-token-setup:update` and `lean-token-setup:help` (the last one prints what every command does).
 
 ## 2. Update later
 
@@ -111,3 +111,15 @@ Measured here (small samples, one repo, one machine; see `benchmark/RESULTS.md`)
 - **Check what you spent:** `/lean-token-usage:usage` for tokens per model, and Claude Code's built-in `/usage` for cost and plan limits.
 
 Advice from Anthropic's docs that we did not measure: `/clear` between unrelated tasks, `/compact` at natural breaks, Sonnet for routine work and Opus only for hard reasoning, keep `CLAUDE.md` short, prefer CLI tools over MCP servers, disable unused MCP servers. In our own sessions the long conversation itself was usually the biggest cost, so these habits matter more than any setting here.
+
+
+## Updating
+Run `/lean-token-setup:update`. It refreshes the marketplace, shows installed versions, updates only what you approve, and then offers to remove leftovers from version 0.8.0 (worker, reviewer, the subagent env var, the old global `explorer` rule), asking before each. Then run `/reload-plugins` or restart. Manual equivalent, in PowerShell, cmd, bash or zsh (same syntax everywhere):
+
+```
+claude plugin marketplace update lean-token-tools
+claude plugin list
+claude plugin update lean-token-setup@lean-token-tools
+claude plugin update lean-token-usage@lean-token-tools
+```
+These are plain arguments, so they are identical in PowerShell, cmd, bash and zsh. Run them in a normal terminal, then restart Claude Code (or `/reload-plugins` inside a session). In scripts without a terminal add `--yes` to `claude plugin update`. `claude plugin update` takes `--scope user|project|local` if the plugin is installed in more than one scope (default: auto-detect). Checked against `claude plugin --help` on Claude Code 2.1.341, and run in Windows PowerShell 5.1 (lean-token-setup 0.8.0 to 0.8.1; not run in cmd, bash or zsh).

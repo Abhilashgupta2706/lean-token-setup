@@ -64,3 +64,6 @@ It is MIT-licensed; keep the license notice. This project is unofficial and not 
 
 **How do I report a problem or share results?**
 Open an issue (there are forms for a bug report and for a benchmark report) or a pull request. Benchmark results with your Claude Code version, main model and repo size are especially welcome, including results where nothing changed. Remove private names, paths and secrets first (see `benchmark/README.md` and `CONTRIBUTING.md`).
+
+**How do I update the plugin?**
+Run `/lean-token-setup:update` (or, in any terminal, `claude plugin marketplace update lean-token-tools` and `claude plugin update lean-token-setup@lean-token-tools`), then `/reload-plugins`. An update runs new code from the author, so read the CHANGELOG first. The skill also offers to remove files that version 0.8.0 created and later versions no longer need.

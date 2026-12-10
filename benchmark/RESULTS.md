@@ -105,3 +105,18 @@ Subagent counts and models come from the persisted transcripts, not from `subage
 | | env var sonnet | $3.944 | all 12 subagents on Opus |
 
 Limits: one repo, one machine, small n; every folder had a test file so that part of the fan-out answer had no discriminating power; the unprompted baseline's two expensive runs are unexplained (the transcript check found no subagents in them).
+
+### Rounds 6 to 8 (Claude Code 2.1.341, one Windows machine, global setup loaded; small n)
+
+| Test | Arm | Result |
+|---|---|---|
+| Round 6: small count tasks, no agent named, Sonnet, 4 runs per cell | override only | delegated 0 of 8; about $0.22-0.24 |
+| | override + CLAUDE.md rule naming Explore | delegated 5 of 8; delegating runs cost $0.31-0.34 |
+| | override + UserPromptSubmit hook, same text | delegated 1 of 8 |
+| Round 7: express, 10 largest files, 3-turn `--continue` sessions (cumulative cost after turn 3) | override only vs override + rule, Sonnet 5 runs per arm | $0.384 vs $0.393; the rule made Sonnet use more subagents (4.4 vs about 1) |
+| | same, Opus 3 runs per arm | $0.702 vs $0.708; override only delegated in 6 of 8 sessions unprompted |
+| Round 8: date-fns, 12-file fan-out | Opus main, nested lead on Sonnet, 12 Explore on Haiku | $0.616 |
+| | Opus main, Explore directly | $0.638 / $0.650 |
+| | short vs detailed briefs to Explore | Sonnet $0.356 vs $0.337; Opus $0.638 vs $0.650 |
+
+All answers were correct except one nested run where the lead's table was wrong for 10 of 12 files and the main agent re-checked it. Each Explore agent costs about 40-50k tokens regardless of brief. A Sonnet main thread with Haiku Explore cost about $0.34 against about $0.64 for an Opus main thread, so the main thread's model was the largest lever here. Limits: one machine, small n, short tasks; Opus and multi-turn cells have 3 runs; CLI cost for `--continue` sessions is cumulative per session.
