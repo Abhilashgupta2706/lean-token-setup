@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0 (lean-token-setup)
+- Setup (Step 1b) and update (Part 3) now manage a short token-habits block in the project `CLAUDE.md`, between `lean-token-setup:project:start/end` markers. No CLAUDE.md: it is created. One exists: you choose add the block at the top (default), overwrite with a `.bak`, or skip. Re-runs replace only the marked block. The home-directory warning applies.
+- The block holds only measured guidance, each line marked measured or Anthropic's advice: stay on Sonnet at default effort (Opus main cost 1.7 to 2.6 times as much in our tests), name the Explore agent for many-file reading, keep small edits in the main thread, no clear saving from low effort and avoid max or xhigh for routine work (not measured by us), /clear and /compact. There is deliberately no "Opus as the brain" or worker rule: in our tests Opus main cost more, worker cost about 30% more, and routing rules gave no saving.
+- Round 9 and 10 results (CC 2.1.341, one Windows machine, n=4 per cell): the Opus advisor attached but Sonnet never called it (0 of 8 runs); `--effort low` vs the default (medium) showed no clear saving on easy tasks and one low-effort multi-file run failed (permission issue). Untested: the block's own effect, xhigh, harder tasks.
+
 ## 0.8.3 (lean-token-setup)
 - Fix: `/lean-token-setup:update` now compares installed and latest versions first and says "Already up to date" instead of offering the update commands when nothing is behind (found in real use; the comparison itself is untested). 0.8.2 also gained a warning when run from the home directory (untested).
 

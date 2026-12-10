@@ -22,7 +22,25 @@ Slash commands are run by the user, not by you. Ask them to run `/context` in a 
 4. Classify each CLAUDE.md line: KEEP (project facts: stack, commands, paths, conventions), DROP (duplicates, stale notes, long prose, generic advice, changelogs, anything derivable by reading the repo), MOVE (long reference docs go to `docs/*.md`, mentioned in one line, read only when needed).
 5. Show the user the KEEP/DROP/MOVE summary and wait for a yes before rewriting.
 
-## Step 2: Rewrite CLAUDE.md (target: under 60 lines)
+## Step 1b: The project CLAUDE.md token-habits block (always offer this)
+CLAUDE.md is the file Claude reads every session, so the plugin puts its short guidance there. The block below is under 12 lines, contains only measured guidance (each line says measured or Anthropic's advice), and has no "Opus is the brain" or worker rule because our tests did not support those. Respect Step -1 first (home directory).
+1. Look for `./CLAUDE.md` and `./.claude/CLAUDE.md` (use whichever exists; if both exist, ask which one).
+2. If the file already contains `<!-- lean-token-setup:project:start -->`: replace only the text between the start and end markers with the current block, and tell the user (a re-run updates the block and nothing else).
+3. If no CLAUDE.md exists: create `./CLAUDE.md` containing the block, then a `# Project facts` heading with the stack, run/test/build commands and key paths ONLY if you can read them from the repo (package.json, README, Makefile); never invent them, and mark unknown lines `<fill in>`. Tell the user what you created.
+4. If a CLAUDE.md exists without our markers, make `<name>.bak` and ask the user to choose ONE: (a) add the block at the TOP of the existing file, leaving every other line unchanged (recommended); (b) overwrite the file with the block plus project facts you can read from the repo (the old content stays in the .bak); (c) skip and leave it alone. Do nothing until they answer.
+5. Say plainly: the block adds about 200 tokens to every session; it is advice the model may follow or ignore, and its effect as a whole has not been measured. To remove it, delete the lines between the markers.
+```
+<!-- lean-token-setup:project:start -->
+## Token habits (lean-token-setup)
+- Normal work: stay on Sonnet at the default effort. Measured: an Opus main thread cost 1.7 to 2.6 times as much for the same results. Switch with /model opus only for hard design or reasoning.
+- Reading or searching many files or folders: use the Explore agent by name, one per folder, in parallel. Measured: this was the one big saving (for example $0.65 vs $3.35 on 20 folders).
+- Small edits, reviews and quick questions: do them in the main thread, no subagents (worker and reviewer agents cost more in our tests).
+- Effort: low showed no clear saving in our tests. Avoid max and xhigh for routine work (Anthropic's advice that max can overthink; we did not measure xhigh).
+- Between unrelated tasks use /clear; on long ones use /compact (Anthropic's advice, not measured by us).
+<!-- lean-token-setup:project:end -->
+```
+
+## Step 2: Slim the rest of CLAUDE.md (optional, after Step 1b)
 **Gate: if the existing CLAUDE.md is already short (about 50 lines or fewer), do NOT rewrite it.** In measured use a small file was under 1% of the fixed context, and a rewrite that adds the blocks below makes it longer. Report its size, offer to add only project facts that are missing, and offer the working rules and token rules below as optional: they add roughly 150 tokens to every session, and their effect on answer quality was not measured. Skip the rest of this step unless the user says yes.
 
 - Project facts (kept from the audit): stack, run/test/build commands, key paths.

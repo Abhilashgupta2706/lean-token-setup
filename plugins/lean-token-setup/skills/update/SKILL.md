@@ -40,6 +40,9 @@ Version 0.8.0 created things that 0.8.1 and later treat as optional. Look for ea
 - `~/.claude/CLAUDE.md`: the block between `<!-- lean-token-setup:start -->` and `<!-- lean-token-setup:end -->` may still name `explorer`. Offer to replace it with the current text from the main setup skill (Step 2d), or to remove just that block. Do not touch any other line.
 Never delete a file the user has edited without showing the difference first. If nothing is found, say so.
 
+## Part 3: refresh the CLAUDE.md block
+If `./CLAUDE.md` (or `./.claude/CLAUDE.md`) contains `<!-- lean-token-setup:project:start -->`, offer to replace only the text between its markers with the current block from the main setup skill (Step 1b), keeping a `.bak`. If there is no block, offer to add one using the same three-way choice as Step 1b (add at the top, overwrite with a .bak, or skip). Never change lines outside the markers. Respect the home-directory check above.
+
 ## Do not
 - Update, delete or edit anything without a clear yes for that item.
 - Tag, release or push anything.
