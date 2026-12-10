@@ -3,6 +3,7 @@
 Unofficial community plugin for Claude Code that helps cut token use. It adds three commands:
 
 - `/lean-token-setup:lean-token-setup` audits `CLAUDE.md`, adds a project `Explore` agent on Haiku with a turn cap (it replaces the built-in Explore in that project). The env var, `worker` and `reviewer` are optional extras, off by default. Optionally, and only after you say yes, it also adds a short delegation rule to your user-level `~/.claude/CLAUDE.md` telling Claude to name the `Explore` agent for read-heavy work.
+- `/lean-token-setup:update` updates the plugins (asks first) and offers to remove leftovers from version 0.8.0, one item at a time.
 - `/lean-token-setup:lean-plugins` lists installed plugins with their token cost and disables the ones you approve for the current project only.
 - `/lean-token-setup:help` explains every command.
 
