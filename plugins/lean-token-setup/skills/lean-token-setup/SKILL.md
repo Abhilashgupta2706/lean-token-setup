@@ -9,6 +9,9 @@ Run once per project (safe to re-run; it is idempotent). Goal: spend fewer token
 
 Key fact: CLAUDE.md is loaded on EVERY session and costs tokens every time. A skill loads only its name and description until invoked. So this skill is the installer; the files it writes must stay tiny.
 
+## Step -1: Home-directory check (do this first)
+If the current working directory is the user's home directory (`~`, `C:\Users\<name>`), or `./.claude` resolves to the same folder as `~/.claude`, every "project" write below becomes a GLOBAL write (agents, settings, CLAUDE.md would apply to all projects, and a user-level `Explore` override is untested). Tell the user this plainly and ask whether to stop (recommended: run it from a real project folder) or continue knowing it is global. Do nothing until they answer.
+
 ## Step 0: Baseline (ask the user)
 Slash commands are run by the user, not by you. Ask them to run `/context` in a fresh session and tell you the numbers for CLAUDE.md, MCP tools, skills and plugins. Ask again after the setup and compare. Do not invent numbers.
 

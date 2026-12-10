@@ -8,6 +8,9 @@ disable-model-invocation: true
 
 Two parts: update the plugin, then optionally tidy files an older version created. Ask before each step. Never change anything the user did not approve.
 
+## First: check where you are
+If the current working directory is the user's home directory (`~`, `C:\Users\<name>`), `./.claude` and `~/.claude` are the same folder, so a "project" file written in Part 2 (such as `Explore.md`) would become a user-level file that applies to every project. A user-level `Explore` override is untested. Tell the user this before Part 2, and ask whether to skip creating `Explore.md` (recommended) or continue. Part 1 (updating) is safe from any folder.
+
 ## Part 1: update the plugin
 Updating runs new code from the plugin author with the user's permissions. Say that once and point to the changelog: https://github.com/Abhilashgupta2706/lean-token-setup/blob/main/CHANGELOG.md
 1. Run `claude plugin marketplace update` (refreshes the catalogs only).
