@@ -15,9 +15,12 @@ If the current working directory is the user's home directory (`~`, `C:\Users\<n
 Updating runs new code from the plugin author with the user's permissions. Say that once and point to the changelog: https://github.com/Abhilashgupta2706/lean-token-setup/blob/main/CHANGELOG.md
 1. Run `claude plugin marketplace update` (refreshes the catalogs only).
 2. Run `claude plugin list` and show the installed versions of `lean-token-setup` and `lean-token-usage`.
-3. If the user agrees, run `claude plugin update lean-token-setup@lean-token-tools`, and the same for `lean-token-usage@lean-token-tools` if installed.
+3. Find the latest version. Read `version` from each plugin's `plugin.json` in the refreshed marketplace copy (look under `~/.claude/plugins/marketplaces/lean-token-tools/plugins/<plugin>/.claude-plugin/plugin.json`; if that path does not exist, search that marketplace folder for `plugin.json`), or run `claude plugin list --json --available` if that shows it. Compare with the installed version from step 2.
+   - If every installed version equals the latest, say "Already up to date" with the versions, do NOT offer the update commands, and go straight to Part 2 (cleanup) if the user wants it.
+   - If you cannot determine the latest version, say so and offer to run the update anyway: `claude plugin update` is harmless when current (it prints that the plugin is already at the latest version).
+   - Otherwise, show installed versus latest and, if the user agrees, run `claude plugin update lean-token-setup@lean-token-tools`, and the same for `lean-token-usage@lean-token-tools` if installed. Update only the plugins that are behind.
 4. Tell the user: the new version applies after `/reload-plugins` or a restart. You cannot hot-load it in this session. If `claude plugin update` is not available in their Claude Code version, they can use `/plugin`, open Marketplaces, and update from there.
-Always print these terminal commands for the user as well, so they can update without Claude:
+Unless everything is already up to date, also print these terminal commands for the user, so they can update without Claude:
 
 ```
 claude plugin marketplace update lean-token-tools
