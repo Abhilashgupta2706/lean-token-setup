@@ -23,7 +23,7 @@ Slash commands are run by the user, not by you. Ask them to run `/context` in a 
 5. Show the user the KEEP/DROP/MOVE summary and wait for a yes before rewriting.
 
 ## Step 1b: The project CLAUDE.md token-habits block (always offer this)
-Write money amounts in this block as `USD 0.65`, never with a dollar sign before a digit: Claude Code replaces `$0`, `$1`, `$2` ... in a skill with the words typed after the command, which corrupted the text in testing.
+Write money amounts in this block as `USD 0.65`, never with a dollar sign directly before a digit: Claude Code treats a dollar sign plus a number in a skill as a placeholder for the words typed after the command, which corrupted the text in testing.
 CLAUDE.md is the file Claude reads every session, so the plugin puts its short guidance there. The block below is under 12 lines, contains only measured guidance (each line says measured or Anthropic's advice), and has no "Opus is the brain" or worker rule because our tests did not support those. Respect Step -1 first (home directory).
 1. Look for `./CLAUDE.md` and `./.claude/CLAUDE.md` (use whichever exists; if both exist, ask which one).
 2. If the file already contains `<!-- lean-token-setup:project:start -->`: replace only the text between the start and end markers with the current block, and tell the user (a re-run updates the block and nothing else).
