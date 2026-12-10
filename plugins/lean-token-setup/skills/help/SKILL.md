@@ -25,10 +25,23 @@ Print the text below to the user exactly as written. Do not run any tools and do
 - Shows tokens used per model (main thread and subagents) in this project's latest session, from the transcripts.
 - Shows what ran, not what was saved, with a bar for the share of tokens that ran on other models (measured), split into subagents and main-thread turns after a model switch.
 - Adds a one-line hint when one session was very long.
-- Optional: add --price-ratio <R> (your own assumption of how many times pricier the main model is) for a tentative upper-bound estimate. In our one test that method said 42% where the measured saving was 30%.
+- Optional: add --price-ratio <R> (your own assumption of how many times pricier the main model is) for a tentative upper-bound estimate. In our one early test that method said 42% where the measured saving was 30% (that 30% did not replicate, so treat the estimate as unreliable).
 
 **/lean-token-setup:help**
 - Shows this page.
+
+## What to use when
+Measured by us (small samples, one repo per test, one machine; numbers in benchmark/RESULTS.md):
+- **You want to search or summarize many folders or files:** say "Use the Explore agent, one per folder, in parallel ...". With the project Explore agent this was cheaper in every test (for example $0.65 vs $3.35 on a 20-folder fan-out). If you do not name it, Claude usually does not delegate and nothing changes.
+- **You have many large plugins enabled:** run /lean-token-setup:lean-plugins and disable the ones this project does not need. Seven large plugins cost about 21% more on a trivial prompt. Small plugins save little.
+- **A small edit, a review, or a quick question:** just ask in the main chat. Our worker and reviewer agents cost more and were not better, so they are off by default.
+- **Check what happened:** /lean-token-usage:usage shows tokens per model; Claude Code's built-in /usage shows cost and plan limits.
+
+Anthropic's advice that we did NOT measure (but the long conversation itself was the biggest cost in our own sessions):
+- /clear between unrelated tasks; /compact at natural breaks, not mid-task.
+- Use Sonnet for routine work and Opus only for hard reasoning (/model).
+- Keep CLAUDE.md short (under about 200 lines), prefer CLI tools over MCP servers, and disable MCP servers you do not use.
+- Start a fresh chat when the topic changes, instead of continuing a very long one.
 
 ## How to check it helped
 1. Run /context in a fresh chat before and after, and compare the numbers.
