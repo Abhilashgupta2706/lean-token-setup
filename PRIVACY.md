@@ -9,7 +9,7 @@ Nothing. The maintainer receives no data from your use of these plugins. They ha
 ## What the plugins do on your machine
 
 - `lean-token-setup` is made of skills (written instructions for Claude). It contains no scripts, hooks or MCP servers. When you run a command, the instructions tell Claude to read files in your project (for example `CLAUDE.md` and `.claude/` settings), to propose changes, and, only after you approve, to edit those files or run `claude plugin` commands. Edits are backed up first where the skill says so.
-- The setup skill also offers an optional global step. Only if you say yes, it edits your user-level `~/.claude/CLAUDE.md` (a backup `~/.claude/CLAUDE.md.bak` is made first) by adding a short block between marked comment lines, and it may create `~/.claude/agents/explorer.md`. It changes nothing else outside your project. You can undo it by deleting the text between the markers and that agent file.
+- The setup skill also offers an optional global step. Only if you say yes, it edits your user-level `~/.claude/CLAUDE.md` (a backup `~/.claude/CLAUDE.md.bak` is made first) by adding a short block between marked comment lines. It changes nothing else outside your project (version 0.8.0 could also create `~/.claude/agents/explorer.md`; that file can be deleted). You can undo it by deleting the text between the markers.
 - `lean-token-usage` contains one read-only script. It reads Claude Code's local session transcripts on your computer and prints model names and token counts. It writes nothing and makes no network requests.
 
 ## Data handled by Claude Code itself

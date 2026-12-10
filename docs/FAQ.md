@@ -24,7 +24,7 @@ Per project. It uses `--scope local`, which writes `.claude/settings.local.json`
 No. It only disables plugins locally and can re-enable them. It never edits user-wide or managed settings and never touches `lean-token-setup` itself.
 
 **Does this actually save tokens?**
-It depends on what you do. In one measured project (details and limits in `benchmark/RESULTS.md`): no detectable change on a plain prompt, none from trimming three plugins (`CLAUDE.md` was left alone because it was already tiny), about 60% lower cost on a read-only fan-out that used the Haiku `explorer`, and about 30% lower on a subagent-heavy task with an Opus main model and the env var set. Small samples, one project. Measure your own with `benchmark/`.
+It depends on what you do. In one measured project (details and limits in `benchmark/RESULTS.md`): no detectable change on a plain prompt, none from trimming three small plugins (about 21% lower from trimming seven large ones on a trivial prompt), much lower cost on fan-out tasks when the prompt named the `Explore` agent and the override was present (Sonnet $0.33 vs $1.43, Opus $0.59 vs $2.64 on one task), and no effect from the env var in two later replications. `worker`, `reviewer` and the template rules showed no benefit in small tests. Small samples, one project. Measure your own with `benchmark/`.
 
 **My `CLAUDE.md` is already small. Is there any point?**
 For that part, no, and the skill now leaves a short file (about 50 lines or fewer) alone. In the tested project the memory files were 0.7k tokens, and MCP tools and skills were far larger. The value there came from subagent routing, not from the file.
@@ -41,17 +41,17 @@ Little. A plain prompt measured the same before and after within noise. The savi
 **Can it show how many tokens the plugin saved, live?**
 Not honestly. "Saved" means the difference from the same work run without the plugin, which a live session can't know. Repricing the cheaper-model tokens at the main model's rate overshot in our test (42% estimated, 30% measured). What it can show is what ran: `/lean-token-usage:usage` (a separate plugin, because it contains a script) prints tokens per model for the latest session, subagents included, with a bar for the share on other models. If you pass `--price-ratio <R>` (your own assumption) it adds a clearly labeled tentative upper-bound estimate; treat that as a rough guide, not a result. It reads Claude Code's transcript files (model names and token counts only, never message text) and was tested on synthetic transcripts in the observed format, not yet end to end inside Claude Code.
 
-**Why do I have to name the `explorer` agent?**
-In our runs the model used it in 2 of 3 unprompted runs and 3 of 3 when asked by name. The delegation template and `CLAUDE.md` template say to name it.
+**Why do I have to name the `Explore` agent?**
+In an earlier test of the older `explorer` agent it was used in 2 of 3 unprompted runs and 3 of 3 when named. In a later test of the `Explore` override (60 runs on a public repo, prompts that named no agent, Sonnet and Opus) no run delegated to any subagent, with or without the override. So the override can only save money when Claude actually delegates; naming it in your request is how you make that happen. The delegation template and `CLAUDE.md` template say to name it.
 
 **What does `/lean-token-setup:help` do?**
 Prints what each command does and how to check it. It is marked so its description does not load into context (the plugin inspector estimated about 20 tokens always-on for it).
 
 **Will cheaper subagent models make results worse?**
-Possibly, for work that needs real reasoning (hard debugging, architecture). Haiku and Sonnet suit searching and mechanical edits. Switch an agent's `model` to `opus` or `inherit` if quality drops. The `explorer` also has no `ls` (only Read, Grep, Glob), and in one real run it listed only 3 of a repo's top-level folders because Glob output is capped. Use it for targeted lookups, and check any answer that claims to be a complete listing.
+Possibly, for work that needs real reasoning (hard debugging, architecture). Haiku and Sonnet suit searching and mechanical edits. Switch an agent's `model` to `opus` or `inherit` if quality drops. The older read-only `explorer` had no `ls` (only Read, Grep, Glob), and in one real run it listed only 3 of a repo's top-level folders because Glob output is capped; the `Explore` agent now includes Bash for that. Use it for targeted lookups, and check any answer that claims to be a complete listing.
 
 **Is the subagent model setting reliable?**
-In one test with an Opus main model it worked: with the variable set, general subagents ran on Sonnet, and with it unset they ran on Opus (2 runs each, with a control). It does nothing if your main model is already Sonnet, agents with their own `model` are unaffected, and the built-in `Explore` agent was not shown to follow it. There are also public bug reports about it interacting with a subagent's own `model` field, so verify which model ran (for example from `modelUsage` in `claude -p --output-format json`). `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` overrides per-agent choices and is not set by this repo.
+Not proven. In an early test with an Opus main model it worked (general subagents ran on Sonnet instead of Opus, 2 runs each), but a later replication with 5 runs per arm showed only Opus running and no cost difference, for reasons we do not know. It does nothing if your main model is already Sonnet, agents with their own `model` are unaffected, and the built-in `Explore` agent was not shown to follow it. There are also public bug reports about it interacting with a subagent's own `model` field, so verify which model ran (for example from `modelUsage` in `claude -p --output-format json`). `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` overrides per-agent choices and is not set by this repo.
 
 **Are context tokens the same as my bill or usage limit?**
 No. Fixed context that repeats each turn is often cached and cheaper. Use `/context` to compare configurations, not to compute a bill.

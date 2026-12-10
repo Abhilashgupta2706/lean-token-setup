@@ -10,9 +10,9 @@ Print the text below to the user exactly as written. Do not run any tools and do
 
 **/lean-token-setup:lean-token-setup** (run once per project)
 - Audits and slims CLAUDE.md (makes a backup, asks before rewriting).
-- Sets subagents to default to Sonnet and adds three small agents with turn caps: explorer (Haiku), worker and reviewer (Sonnet).
+- Adds a project `Explore` agent on Haiku with a turn cap (it replaces the built-in Explore in this project). The subagent env var, worker and reviewer are optional extras, off by default.
 - Reports other always-on overhead (plugins, MCP servers, skills) without changing it.
-- Optional, asks first: adds a short delegation rule to your user-level ~/.claude/CLAUDE.md (and an explorer agent in ~/.claude/agents) so every project sends read-heavy work to the cheap explorer and keeps design in the main thread. It adds about 150 tokens to every session, is advice the model can ignore, and its effect is not measured yet. Undo by deleting the text between its markers.
+- Optional, asks first: adds a short delegation rule to your user-level ~/.claude/CLAUDE.md so every project is told to send read-heavy work to the Explore agent by name and keep design in the main thread. It adds about 150 tokens to every session, is advice the model can ignore, and its effect is not measured yet. Undo by deleting the text between its markers.
 - Helps mainly on tasks that use subagents (cheaper models, smaller read-only agents, turn caps). Little change is expected for plain chats without subagents.
 
 **/lean-token-setup:lean-plugins** (once per project, then whenever you like)
@@ -25,14 +25,27 @@ Print the text below to the user exactly as written. Do not run any tools and do
 - Shows tokens used per model (main thread and subagents) in this project's latest session, from the transcripts.
 - Shows what ran, not what was saved, with a bar for the share of tokens that ran on other models (measured), split into subagents and main-thread turns after a model switch.
 - Adds a one-line hint when one session was very long.
-- Optional: add --price-ratio <R> (your own assumption of how many times pricier the main model is) for a tentative upper-bound estimate. In our one test that method said 42% where the measured saving was 30%.
+- Optional: add --price-ratio <R> (your own assumption of how many times pricier the main model is) for a tentative upper-bound estimate. In our one early test that method said 42% where the measured saving was 30% (that 30% did not replicate, so treat the estimate as unreliable).
 
 **/lean-token-setup:help**
 - Shows this page.
 
+## What to use when
+Measured by us (small samples, one repo per test, one machine; numbers in benchmark/RESULTS.md):
+- **You want to search or summarize many folders or files:** say "Use the Explore agent, one per folder, in parallel ...". With the project Explore agent this was cheaper in every test (for example $0.65 vs $3.35 on a 20-folder fan-out). If you do not name it, Claude usually does not delegate and nothing changes.
+- **You have many large plugins enabled:** run /lean-token-setup:lean-plugins and disable the ones this project does not need. Seven large plugins cost about 21% more on a trivial prompt. Small plugins save little.
+- **A small edit, a review, or a quick question:** just ask in the main chat. Our worker and reviewer agents cost more and were not better, so they are off by default.
+- **Check what happened:** /lean-token-usage:usage shows tokens per model; Claude Code's built-in /usage shows cost and plan limits.
+
+Anthropic's advice that we did NOT measure (but the long conversation itself was the biggest cost in our own sessions):
+- /clear between unrelated tasks; /compact at natural breaks, not mid-task.
+- Use Sonnet for routine work and Opus only for hard reasoning (/model).
+- Keep CLAUDE.md short (under about 200 lines), prefer CLI tools over MCP servers, and disable MCP servers you do not use.
+- Start a fresh chat when the topic changes, instead of continuing a very long one.
+
 ## How to check it helped
 1. Run /context in a fresh chat before and after, and compare the numbers.
-2. Ask Claude to use the explorer agent by name, then, if you installed the separate lean-token-usage plugin, run /lean-token-usage:usage to see which models ran.
+2. Ask Claude to use the Explore agent by name (searching many folders or files in parallel is where it saved money in our tests; worker and reviewer did not), then, if you installed the separate lean-token-usage plugin, run /lean-token-usage:usage to see which models ran.
 3. Compare usage over several similar sessions. One measured example (results vary a lot by task) is in benchmark/RESULTS.md in the repo.
 
 ## What it cannot do

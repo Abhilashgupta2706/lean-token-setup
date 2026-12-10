@@ -67,3 +67,41 @@ Not shown:
 ## Reproduce it on your project
 
 See `README.md` in this folder. Send a pull request with your own numbers, your Claude Code version and your repo size.
+
+## Later rounds (Claude Code 2.1.334, public express v5.3.0 at a pinned release, one Windows machine)
+
+Method: `claude -p --output-format json`, plan mode (acceptEdits plus `--allowedTools Edit Write` for edit tasks), alternating arms, 5 runs per cell unless noted, correctness scored by script against ground truth computed before the runs. The user's heavy global setup (plugins, hooks, skills) loaded in every run except block A. Cost is the CLI's `total_cost_usd`; for `--continue` sessions the CLI numbers are cumulative per session.
+
+| Test | Result |
+|---|---|
+| Unprompted small lookups, Sonnet and Opus (60 runs per arm) | No subagent delegation in either arm; costs equal within spread; answers equally correct. |
+| 8-folder fan-out, prompt names Explore, heavy global setup | Override: Sonnet $0.334 (0.285-0.383), Opus $0.590 (0.555-0.657). Baseline: Sonnet $1.428 (1.333-1.570), Opus $2.640 (2.591-2.689). 8 of 8 counts correct in all runs. |
+| Same, prompt does not name an agent | No difference (Sonnet $0.286 vs $0.302; Opus bimodal in both arms). |
+| Same as the named case, reduced config (`--setting-sources project,local --strict-mcp-config --disable-slash-commands`), Sonnet | Override $0.122 (0.113-0.146), baseline $0.278 (0.202-0.554); token volume similar. Whether the global CLAUDE.md still loaded was not verified. |
+| Env var `CLAUDE_CODE_SUBAGENT_MODEL=sonnet`, Opus main, forced general-purpose subagents | Only Opus ran in all 10 runs; $3.018 vs $2.887. Contradicts the earlier 2-run result. |
+| `worker` on an 8-file edit | Sonnet $0.479 vs $0.328 (4 of 5 passed vs 5 of 5); Opus $0.782 vs $0.643 (5 of 5 both). |
+| `reviewer` on 3 planted bugs | 3 of 3 found in every run; Sonnet $0.331 vs $0.262; Opus $2.500 vs $0.551 (3 runs). |
+| CLAUDE.md template rules on the review task | 3 of 3 found in every run; $0.252 vs $0.262. |
+| Disabling 7 large plugins (about 11k always-on tokens), prompt "OK", Sonnet | $0.167 vs $0.212; cost ranges did not overlap, prompt-token ranges did. |
+| `lean-token-usage` report script | Per-model totals matched the raw transcripts and the CLI exactly (needs de-duplication by message id). Subagent transcripts not exercised. |
+
+Not tested: the global rule, the CLAUDE.md rewrite, large real tasks, other operating systems, quality beyond the scripted checks. `subagent_stats.spawned` in the JSON disagreed with `modelUsage` in several runs; trust `modelUsage`.
+
+### Larger repo round (date-fns v4.4.0, function folders under `pkgs/core/src/`; 38 runs, Claude Code 2.1.334, one Windows machine, global setup loaded)
+
+Subagent counts and models come from the persisted transcripts, not from `subagent_stats`.
+
+| Test | Arm | Cost (mean, min-max) | Result |
+|---|---|---|---|
+| 20-folder fan-out, names Explore, Sonnet, 4 runs per cell | baseline | $3.354 (2.691-3.620) | 20/20 correct; 20 subagents on Sonnet in 3 of 4 runs |
+| | override | $0.654 (0.418-0.737) | 20/20 correct; 20 Haiku subagents in 4 of 4 runs |
+| Same, unprompted | baseline | $1.497 (0.242-2.822) | 0 subagents; two runs cost about $2.7, two about $0.25 (cause unknown) |
+| | override | $0.265 (0.244-0.291) | 0 subagents |
+| 40-file edit, Sonnet, 4 runs per arm | no agent | $0.595 (0.548-0.620) | 40/40 files correct |
+| | worker | $0.788 (0.748-0.834) | 40/40 files correct |
+| 8 planted bugs, Sonnet, 4 runs per arm | no agent | $0.256 | 8/8 found |
+| | reviewer | $0.338 | 8/8 found |
+| Env var, Opus main, 12 forced subagents, 3 runs per arm | none | $3.848 | all 12 subagents on Opus |
+| | env var sonnet | $3.944 | all 12 subagents on Opus |
+
+Limits: one repo, one machine, small n; every folder had a test file so that part of the fan-out answer had no discriminating power; the unprompted baseline's two expensive runs are unexplained (the transcript check found no subagents in them).

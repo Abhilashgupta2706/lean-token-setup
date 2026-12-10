@@ -37,7 +37,7 @@ In the project, run `/lean-token-setup:lean-token-setup`. It will:
 - back up anything it will change (`.bak`);
 - show a keep / drop / move list and **wait for your yes**;
 - leave a short `CLAUDE.md` (about 50 lines or fewer) alone, or rewrite a long one after your yes (the working rules are offered as optional);
-- set `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` in project settings, and add `explorer` (Haiku), `worker` and `reviewer` (Sonnet) agents with turn caps;
+- add an `Explore` agent (Haiku, overrides the built-in in this project) with a turn cap (the env var, `worker` and `reviewer` are optional extras, off by default);
 - report other always-on overhead (plugins, MCP servers, skills) without changing it.
 
 It is safe to re-run. If everything is already in place it changes nothing.
@@ -52,10 +52,10 @@ To change one later, just say "enable X here" or "disable X here".
 
 | Check | How | What good looks like |
 |---|---|---|
-| Files exist | Look for `CLAUDE.md` (root), `.claude/settings.json`, `.claude/agents/{explorer,worker,reviewer}.md` | All present |
-| Settings key | Open `.claude/settings.json` | `env` contains `CLAUDE_CODE_SUBAGENT_MODEL` = `sonnet` |
+| Files exist | Look for `CLAUDE.md` (root), `.claude/settings.json`, `.claude/agents/Explore.md` | All present |
+| Settings key | Only if you chose the optional env var: open `.claude/settings.json` | `env` contains `CLAUDE_CODE_SUBAGENT_MODEL` (it did not change subagent models in our tests) |
 | Context | Fresh chat, run `/context`, compare with your baseline | Lower Skills / plugin lines; MCP unchanged until you trim connectors |
-| Subagent model | Ask Claude to "use the explorer agent" (by name) on something small, then open the newest subagent transcript and search for `"model"`. In headless runs, read `modelUsage` in the JSON. | Haiku for `explorer`; with an Opus main model, Sonnet for general subagents |
+| Subagent model | Ask Claude to "use the Explore agent" (by name) on something small, then open the newest subagent transcript and search for `"model"`. In headless runs, read `modelUsage` in the JSON. | Haiku for `Explore`; with an Opus main model, Sonnet for general subagents |
 | Which models ran | Install the separate `lean-token-usage` plugin, then run `/lean-token-usage:usage` after a session that used subagents | Haiku/Sonnet rows for subagent work; shows what ran, not savings |
 | Turn cap | Give an agent an oversized task | It stops with a partial result instead of looping |
 | Real usage | Compare usage over several similar sessions, or run `benchmark/` | A clear, repeatable difference |
@@ -100,4 +100,14 @@ Context size is not the same as billed cost. Repeated fixed context is often cac
 - Never commit secrets. If `/lean-token-setup:lean-token-setup` or you notice credentials in tracked files, **rotate them first**, then move the new values to environment variables kept in an ignored file. Moving values alone does not remove them from git history.
 - Keep one project `CLAUDE.md` location (root or `.claude/`), not both.
 - Keep `CLAUDE.md` under about 200 lines (Anthropic's guidance); this repo targets under 60 and leaves files of about 50 lines or fewer alone.
-- Subagent savings show up when you delegate: name the `explorer` agent in your requests, and keep your main model in mind (the env var only helps when the main model is pricier than Sonnet).
+- Subagent savings show up when you delegate: name the `Explore` agent in your requests. The env var is unproven (see README).
+
+## 10. What to use when (what we measured, and what is only advice)
+
+Measured here (small samples, one repo, one machine; see `benchmark/RESULTS.md`):
+- **Searching or summarizing many folders or files:** say "Use the Explore agent, one per folder, in parallel ...". With the project `Explore` override this was cheaper in every run (about 2x with a light config, 4x with a heavy global setup). If you do not name it, Claude often does not delegate and nothing changes.
+- **Many large plugins enabled:** run `/lean-token-setup:lean-plugins` and disable the ones this project does not need. Disabling seven large plugins cut a trivial prompt's cost about 21%. Small plugins save little.
+- **Mechanical edits or reviews:** do them in the main thread. Our `worker` and `reviewer` agents cost more and were not better in three tests each, so they are no longer set up by default.
+- **Check what you spent:** `/lean-token-usage:usage` for tokens per model, and Claude Code's built-in `/usage` for cost and plan limits.
+
+Advice from Anthropic's docs that we did not measure: `/clear` between unrelated tasks, `/compact` at natural breaks, Sonnet for routine work and Opus only for hard reasoning, keep `CLAUDE.md` short, prefer CLI tools over MCP servers, disable unused MCP servers. In our own sessions the long conversation itself was usually the biggest cost, so these habits matter more than any setting here.
