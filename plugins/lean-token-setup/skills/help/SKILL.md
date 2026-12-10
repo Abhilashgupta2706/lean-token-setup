@@ -23,6 +23,7 @@ Print the text below to the user exactly as written. Do not run any tools and do
 
 **/lean-token-setup:update**
 - Updates the plugins (asks first; an update runs new code from the author) and tells you to run /reload-plugins.
+- From a terminal (PowerShell, cmd, bash or zsh): `claude plugin marketplace update lean-token-tools`, then `claude plugin update lean-token-setup@lean-token-tools`, then restart or /reload-plugins.
 - Offers to remove leftovers that version 0.8.0 created (worker, reviewer, the subagent env var, the global explorer rule), asking before each one.
 
 **/lean-token-usage:usage** (separate plugin, install it with: claude plugin install lean-token-usage@lean-token-tools)

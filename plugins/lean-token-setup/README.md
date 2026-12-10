@@ -30,3 +30,12 @@ claude plugin install lean-token-setup@lean-token-tools
 ```
 
 Not affiliated with or endorsed by Anthropic. MIT licensed.
+
+## Update from a terminal
+```
+claude plugin marketplace update lean-token-tools
+claude plugin list
+claude plugin update lean-token-setup@lean-token-tools
+claude plugin update lean-token-usage@lean-token-tools
+```
+These are plain arguments, so they are identical in PowerShell, cmd, bash and zsh. Run them in a normal terminal, then restart Claude Code (or `/reload-plugins` inside a session). In scripts without a terminal add `--yes` to `claude plugin update`. `claude plugin update` takes `--scope user|project|local` if the plugin is installed in more than one scope (default: auto-detect). Checked against `claude plugin --help` on Claude Code 2.1.341.

@@ -14,6 +14,16 @@ Updating runs new code from the plugin author with the user's permissions. Say t
 2. Run `claude plugin list` and show the installed versions of `lean-token-setup` and `lean-token-usage`.
 3. If the user agrees, run `claude plugin update lean-token-setup@lean-token-tools`, and the same for `lean-token-usage@lean-token-tools` if installed.
 4. Tell the user: the new version applies after `/reload-plugins` or a restart. You cannot hot-load it in this session. If `claude plugin update` is not available in their Claude Code version, they can use `/plugin`, open Marketplaces, and update from there.
+Always print these terminal commands for the user as well, so they can update without Claude:
+
+```
+claude plugin marketplace update lean-token-tools
+claude plugin list
+claude plugin update lean-token-setup@lean-token-tools
+claude plugin update lean-token-usage@lean-token-tools
+```
+These are plain arguments, so they are identical in PowerShell, cmd, bash and zsh. Run them in a normal terminal, then restart Claude Code (or `/reload-plugins` inside a session). In scripts without a terminal add `--yes` to `claude plugin update`. `claude plugin update` takes `--scope user|project|local` if the plugin is installed in more than one scope (default: auto-detect). Checked against `claude plugin --help` on Claude Code 2.1.341.
+
 Also mention that background auto-update is a Claude Code setting they control (in `/plugin`); this skill does not change it.
 
 ## Part 2: clean up leftovers from 0.8.0 (offer, do not assume)
