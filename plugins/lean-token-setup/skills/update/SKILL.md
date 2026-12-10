@@ -41,7 +41,19 @@ Version 0.8.0 created things that 0.8.1 and later treat as optional. Look for ea
 Never delete a file the user has edited without showing the difference first. If nothing is found, say so.
 
 ## Part 3: refresh the CLAUDE.md block
-If `./CLAUDE.md` (or `./.claude/CLAUDE.md`) contains `<!-- lean-token-setup:project:start -->`, offer to replace only the text between its markers with the current block from the main setup skill (Step 1b), keeping a `.bak`. If there is no block, offer to add one using the same three-way choice as Step 1b (add at the top, overwrite with a .bak, or skip). Never change lines outside the markers. Respect the home-directory check above.
+If `./CLAUDE.md` (or `./.claude/CLAUDE.md`) contains `<!-- lean-token-setup:project:start -->`, offer to replace only the text between its markers with the current block below, keeping a `.bak`.
+
+```
+<!-- lean-token-setup:project:start -->
+## Token habits (lean-token-setup)
+- Normal work: stay on Sonnet at the default effort. Measured: an Opus main thread cost 1.7 to 2.6 times as much for the same results. Switch with /model opus only for hard design or reasoning.
+- Reading or searching many files or folders: use the Explore agent by name, one per folder, in parallel. Measured: this was the one big saving (for example USD 0.65 vs USD 3.35 on 20 folders).
+- Small edits, reviews and quick questions: do them in the main thread, no subagents (worker and reviewer agents cost more in our tests).
+- Effort: low showed no clear saving in our tests. Avoid max and xhigh for routine work (Anthropic's advice that max can overthink; we did not measure xhigh).
+- Between unrelated tasks use /clear; on long ones use /compact (Anthropic's advice, not measured by us).
+<!-- lean-token-setup:project:end -->
+```
+ If there is no block, offer to add one using the same three-way choice as Step 1b (add at the top, overwrite with a .bak, or skip). Never change lines outside the markers. Respect the home-directory check above.
 
 ## Do not
 - Update, delete or edit anything without a clear yes for that item.

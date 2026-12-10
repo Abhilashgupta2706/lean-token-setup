@@ -37,7 +37,7 @@ Print the text below to the user exactly as written. Do not run any tools and do
 
 ## What to use when
 Measured by us (small samples, one repo per test, one machine; numbers in benchmark/RESULTS.md):
-- **You want to search or summarize many folders or files:** say "Use the Explore agent, one per folder, in parallel ...". With the project Explore agent this was cheaper in every test (for example $0.65 vs $3.35 on a 20-folder fan-out). If you do not name it, Claude usually does not delegate and nothing changes.
+- **You want to search or summarize many folders or files:** say "Use the Explore agent, one per folder, in parallel ...". With the project Explore agent this was cheaper in every test (for example USD 0.65 vs USD 3.35 on a 20-folder fan-out). If you do not name it, Claude usually does not delegate and nothing changes.
 - **You have many large plugins enabled:** run /lean-token-setup:lean-plugins and disable the ones this project does not need. Seven large plugins cost about 21% more on a trivial prompt. Small plugins save little.
 - **A small edit, a review, or a quick question:** just ask in the main chat. Our worker and reviewer agents cost more and were not better, so they are off by default.
 - **Check what happened:** /lean-token-usage:usage shows tokens per model; Claude Code's built-in /usage shows cost and plan limits.
