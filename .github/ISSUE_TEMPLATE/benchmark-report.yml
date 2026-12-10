@@ -34,8 +34,9 @@ body:
       label: What did you apply from the setup?
       multiple: true
       options:
-        - Subagent env var
-        - explorer / worker / reviewer agents
+        - Explore agent override (project .claude/agents/Explore.md)
+        - Subagent env var (optional extra)
+        - worker / reviewer agents (optional extras)
         - CLAUDE.md changes
         - lean-plugins (plugins disabled for the project)
         - Other
