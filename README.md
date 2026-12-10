@@ -9,8 +9,8 @@
 A small, unofficial community tool for people who use **Claude Code** and want to spend fewer tokens. It is a skill (packaged as a plugin) that sets up a project once:
 
 1. **Audits `CLAUDE.md`.** That file is loaded every session, so size costs you every time. The skill backs up your file, sorts lines into keep / drop / move-to-docs, and only rewrites after you approve. If the file is already short (about 50 lines or fewer) it leaves it alone: in our test it was about 400 tokens, under 1% of the context.
-2. **Routes subagents to a cheaper model.** Sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` in project settings. Mixed evidence: an early test (Opus main, 2 runs per arm) saw general subagents move to Sonnet and about 30% lower cost, but a later replication (Opus main, 5 runs per arm, later Claude Code build) saw only Opus run in every run and no cost difference ($2.89 vs $3.02). Treat it as unproven. The cause of the difference is not known. It does nothing if your main model is already Sonnet.
-3. **Adds three worker subagents with turn caps** (`Explore` on Haiku, `worker` and `reviewer` on Sonnet, each with `maxTurns`). The `Explore` file uses the exact name of Claude Code's built-in agent, so in this project it replaces the built-in one (a project file does; a plugin-shipped agent does not). When Claude delegated, runs with a Haiku explorer were cheaper in two small tests, but in 60 runs where the prompt named no agent, Claude never delegated and cost did not change. So name the agent in your requests; no saving is claimed otherwise.
+2. **Makes searching cheaper when you delegate.** It writes a project agent named `Explore` (Haiku, `maxTurns` cap). The file uses the exact name of Claude Code's built-in Explore agent, so in this project it replaces the built-in one (a project file does; a plugin-shipped agent does not). When the prompt named Explore, fan-out runs were cheaper in every test (see the results below, one repo per round, small samples). When it did not, Claude never delegated. So name the agent in your requests; no saving is claimed otherwise.
+3. **No longer sets by default** the `CLAUDE_CODE_SUBAGENT_MODEL` env var or the `worker` and `reviewer` agents. Two replications showed the env var did not change subagent models; `worker` and `reviewer` cost more with no gain in three tests each. They stay available as optional extras in `templates/optional/`.
 4. **Offers a terse rule set** (think first, keep it simple, surgical changes, verify) and a delegation brief template. The rules add a little to every session and their effect on quality was not measured, so they are optional.
 5. **Splits rules by area** when the repo has distinct parts (e.g. `frontend/` and `server/`): subfolder `CLAUDE.md` files and path-scoped rules load only when relevant.
 6. **Reports other always-on overhead** (plugins, MCP servers, skills) for you to decide on. It never changes them itself.
@@ -53,7 +53,7 @@ Copy `plugins/lean-token-setup/skills/lean-token-setup/` into `~/.claude/skills/
 
 **Manual (no skill at all)**
 
-Copy files from `templates/`: `CLAUDE.md` into your project root, `agents/*.md` into `.claude/agents/`, and merge `settings.json` into `.claude/settings.json`.
+Copy files from `templates/`: `CLAUDE.md` into your project root and `agents/Explore.md` into `.claude/agents/`. Optional extras (not recommended, see results): `optional/agents/*.md` and `optional/settings.json`.
 
 ## Why the design is "installer skill + tiny files"
 

@@ -10,7 +10,7 @@ Print the text below to the user exactly as written. Do not run any tools and do
 
 **/lean-token-setup:lean-token-setup** (run once per project)
 - Audits and slims CLAUDE.md (makes a backup, asks before rewriting).
-- Sets subagents to default to Sonnet and adds three small agents with turn caps: a project `Explore` agent on Haiku (it replaces the built-in Explore in this project), plus worker and reviewer (Sonnet).
+- Adds a project `Explore` agent on Haiku with a turn cap (it replaces the built-in Explore in this project). The subagent env var, worker and reviewer are optional extras, off by default.
 - Reports other always-on overhead (plugins, MCP servers, skills) without changing it.
 - Optional, asks first: adds a short delegation rule to your user-level ~/.claude/CLAUDE.md so every project is told to send read-heavy work to the Explore agent by name and keep design in the main thread. It adds about 150 tokens to every session, is advice the model can ignore, and its effect is not measured yet. Undo by deleting the text between its markers.
 - Helps mainly on tasks that use subagents (cheaper models, smaller read-only agents, turn caps). Little change is expected for plain chats without subagents.

@@ -11,5 +11,5 @@
 
 # Token rules
 - Do not re-read files already in context. Grep/Glob before opening whole files.
-- Use the `Explore` agent (by name) for read-only searching and reading, `worker` for mechanical edits; keep judgment in the main thread.
+- Use the `Explore` agent (by name) for read-only searching and reading; keep judgment in the main thread.
 - Keep replies short; no recap of steps.
