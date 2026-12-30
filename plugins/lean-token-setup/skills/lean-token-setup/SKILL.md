@@ -24,18 +24,21 @@ Slash commands are run by the user, not by you. Ask them to run `/context` in a 
 
 ## Step 1b: The project CLAUDE.md token-habits block (always offer this)
 Write money amounts in this block as `USD 0.65`, never with a dollar sign directly before a digit: Claude Code treats a dollar sign plus a number in a skill as a placeholder for the words typed after the command, which corrupted the text in testing.
-CLAUDE.md is the file Claude reads every session, so the plugin puts its short guidance there. The block below is under 12 lines, contains only measured guidance (each line says measured or Anthropic's advice), and has no "Opus is the brain" or worker rule because our tests did not support those. Respect Step -1 first (home directory).
+CLAUDE.md is the file Claude reads every session, so the plugin puts its short guidance there. The block below is under 16 lines. Most lines say measured or Anthropic's advice; the delegation and short-reply lines are the owner's stated preference and are labeled as not a measured saving (our tests found worker agents cost more on small edits and no routing rule saved money, so say that plainly to the user). Respect Step -1 first (home directory).
 1. Look for `./CLAUDE.md` and `./.claude/CLAUDE.md` (use whichever exists; if both exist, ask which one).
 2. If the file already contains `<!-- lean-token-setup:project:start -->`: replace only the text between the start and end markers with the current block, and tell the user (a re-run updates the block and nothing else).
 3. If no CLAUDE.md exists: create `./CLAUDE.md` containing the block, then a `# Project facts` heading with the stack, run/test/build commands and key paths ONLY if you can read them from the repo (package.json, README, Makefile); never invent them, and mark unknown lines `<fill in>`. Tell the user what you created.
 4. If a CLAUDE.md exists without our markers, ask the user to choose ONE (make the `<name>.bak` copy only when they pick (a) or (b), never for (c); do nothing until they answer): (a) add the block at the TOP of the existing file, leaving every other line unchanged (recommended); (b) overwrite the file with the block plus project facts you can read from the repo (the old content stays in the .bak); (c) skip and leave it alone. 
-5. Say plainly: the block adds about 200 tokens to every session; it is advice the model may follow or ignore, and its effect as a whole has not been measured. To remove it, delete the lines between the markers.
+5. Say plainly: the block adds about 350 tokens to every session; it is advice the model may follow or ignore, and its effect as a whole has not been measured. To remove it, delete the lines between the markers.
 ```
 <!-- lean-token-setup:project:start -->
 ## Token habits (lean-token-setup)
-- Normal work: stay on Sonnet at the default effort. Measured: an Opus main thread cost 1.7 to 2.6 times as much for the same results. Switch with /model opus only for hard design or reasoning.
+- Main thread: keep it for thinking, on the model you selected. Sonnet at the default effort is enough for routine work (measured: an Opus main thread cost 1.7 to 2.6 times as much for the same results); use /model opus for hard design or reasoning.
 - Reading or searching many files or folders: use the Explore agent by name, one per folder, in parallel. Measured: this was the one big saving (for example USD 0.65 vs USD 3.35 on 20 folders).
-- Small edits, reviews and quick questions: do them in the main thread, no subagents (worker and reviewer agents cost more in our tests).
+- Delegation (your preference, not a measured saving): read-only work (reading or searching files and code, fetching web pages, inspecting a database or logs) goes to Haiku agents: the Explore agent for files and code, an agent with model haiku for the rest. Use several agents in parallel when the work splits.
+- Any edit or other change, and its test run, goes to a Sonnet agent. The main thread only thinks, plans and decides; it does not edit files or run long checks.
+- Each agent returns a short report (paths, line numbers, result), never raw output. Keep the main chat small.
+- Replies: short by default, one-line progress notes, no recap of steps. Write a long answer only when the task needs one.
 - Effort: low showed no clear saving in our tests. Avoid max and xhigh for routine work (Anthropic's advice that max can overthink; we did not measure xhigh).
 - Between unrelated tasks use /clear; on long ones use /compact (Anthropic's advice, not measured by us).
 <!-- lean-token-setup:project:end -->

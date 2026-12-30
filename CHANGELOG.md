@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0 (lean-token-setup)
+- The token-habits block written to the project `CLAUDE.md` now carries the owner's delegation preference: read-only work (files, code, web pages, databases, logs) goes to Haiku agents (Explore, or an agent with model haiku), every edit and its test run goes to Sonnet agents, the main thread only thinks and decides, agents return short reports, and replies stay short unless the task needs a long one. The old "small edits in the main thread" line is removed.
+- This is a stated preference, not a measured saving, and parts of it run against our data: worker agents cost about 30% more on small edits (rounds 4 and 5), a named Explore saved the most (round 5), and routing rules gave no saving when added to CLAUDE.md (round 7). Haiku web fetching and database reading, and Sonnet edit agents with a Haiku reader in one session, were not tested. The block labels these lines as preference, so users can delete them between the markers.
+- Re-running setup or update replaces the block between the markers with this version. Untested: how often Claude actually follows the new lines.
+
 ## 0.9.0 (lean-token-setup)
 - Setup (Step 1b) and update (Part 3) now manage a short token-habits block in the project `CLAUDE.md`, between `lean-token-setup:project:start/end` markers. No CLAUDE.md: it is created. One exists: you choose add the block at the top (default), overwrite with a `.bak`, or skip. Re-runs replace only the marked block. The home-directory warning applies.
 - The block holds only measured guidance, each line marked measured or Anthropic's advice: stay on Sonnet at default effort (Opus main cost 1.7 to 2.6 times as much in our tests), name the Explore agent for many-file reading, keep small edits in the main thread, no clear saving from low effort and avoid max or xhigh for routine work (not measured by us), /clear and /compact. There is deliberately no "Opus as the brain" or worker rule: in our tests Opus main cost more, worker cost about 30% more, and routing rules gave no saving.
