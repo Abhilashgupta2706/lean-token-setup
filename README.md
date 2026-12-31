@@ -1,6 +1,6 @@
 # lean-token-setup
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Version 0.8.1](https://img.shields.io/badge/version-0.8.1-informational) ![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen) ![Unofficial community project](https://img.shields.io/badge/unofficial-community-lightgrey)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Version 0.11.2](https://img.shields.io/badge/version-0.11.2-informational) ![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen) ![Unofficial community project](https://img.shields.io/badge/unofficial-community-lightgrey)
 
 [What it does](#what-it-does) | [What we measured](#what-we-measured) | [Install](#install) | [Docs](#docs) | [Share your results](#share-your-results) | [Contributing](CONTRIBUTING.md) | [Privacy](PRIVACY.md)
 
@@ -21,7 +21,7 @@ A small, unofficial community tool for people who use **Claude Code** and want t
 
 **Second skill: `lean-plugins`** (per-project plugin profile). It lists your installed plugins with their token cost, proposes which to disable for the current project, and applies it with project-local scope so other projects are untouched. You can say "enable X here" or "disable X here" at any time, and it can check for plugin updates (it always asks first). Limits: changes take effect after `/reload-plugins` or a restart (a plugin cannot be hot-loaded mid-session), and background auto-update is a Claude Code setting that you control, not this repo. Run it with `/lean-token-setup:lean-plugins`.
 
-**Help: `/lean-token-setup:help`** prints what every command does and how it helps. It is marked so its description does not load into context.
+**Help: `/lean-token-setup:help`** prints what every command does and how it helps, plus the installed version of the plugin (0.11.2, read from the plugin's own `plugin.json`; untested). It is marked so its description does not load into context.
 
 **Separate plugin: `lean-token-usage`** adds `/lean-token-usage:usage`, which shows tokens per model (main thread and subagents) for the project's latest session, read from Claude Code's transcripts, with a bar for the share of tokens that ran on other models (measured), split into subagents and main-thread turns after a model switch, plus a one-line hint for very long sessions. It shows what ran, not what was "saved": true savings would need the same work run again without the plugin, which a live session cannot know. If you add `--price-ratio <R>` (your own assumption of how many times pricier the main model is) it also prints a clearly labeled **tentative** upper-bound estimate; in our one test that method said 42% where the measured saving was 30%. It is separate because it contains a script and Anthropic's directory accepts scripts only from Verified organizations. Install: `claude plugin install lean-token-usage@lean-token-tools`. It has been run once end to end on a real session (one project); that run exposed a misleading summary line that 0.1.1 fixes.
 

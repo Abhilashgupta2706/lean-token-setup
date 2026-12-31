@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.2 (lean-token-setup)
+- `/lean-token-setup:help` now shows the installed plugin version. It reads `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` with the Read tool (the skill now allows `Read`) instead of hardcoding a number, and prints "unknown" with a `claude plugin list` hint if it cannot read it. Untested on a real install: `${CLAUDE_PLUGIN_ROOT}` substitution in skills is documented by Anthropic but we have not run it.
+- Docs refreshed: README badge (was 0.8.1), help text names `Editor`, GUIDE has "which version do I have", FAQ has entries for the version check and the `Editor` agent.
+
 ## 0.11.1 (lean-token-setup)
 - The agent from 0.11.0 is renamed `Editor` (file `.claude/agents/Editor.md`, `name: Editor`) so it matches `Explore` in the agents folder. The CLAUDE.md block, templates, setup, update, help and docs use the new name. Claude Code's docs only require a unique name (examples are lowercase-with-hyphens, and the file name need not match), so this is consistency, not a requirement; `Explore` must stay capital because it overrides the built-in agent of that name.
 - Already on 0.11.0 with `editor.md`: `/lean-token-setup:update` (Part 3) offers to rename the file and its `name:` line, shows a difference first if you edited it, and never creates a second copy (Windows file names ignore case). Setup skips if any-case `editor.md` exists. If you do nothing, the block names `Editor` while your agent is still `editor`, so delegation by name may miss it. The rename and the case-insensitive check are untested. The agent itself is still untested.

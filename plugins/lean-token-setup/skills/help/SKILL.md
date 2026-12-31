@@ -2,11 +2,14 @@
 name: help
 description: Show what every lean-token-setup command does and how it helps.
 disable-model-invocation: true
+allowed-tools: Read
 ---
 
-Print the text below to the user exactly as written. Do not run any tools and do not add commentary before or after it.
+First read the file `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` with the Read tool and take its `version` field. If that path does not resolve or the file cannot be read, use the version "unknown (could not read plugin.json; run `claude plugin list` in a terminal)". Do not guess a version. Then print the text below to the user exactly as written, with the first line's `VERSION` replaced by the version you found. Run no other tools and add no commentary before or after it.
 
-# lean-token-setup: what each command does
+# lean-token-setup VERSION: what each command does
+
+Installed version: VERSION (read from the plugin you are running, not from the marketplace). To see the latest and the other plugin, run `claude plugin list` in a terminal; to update, run /lean-token-setup:update.
 
 **/lean-token-setup:lean-token-setup** (run once per project)
 - Audits and slims CLAUDE.md (makes a backup, asks before rewriting).
@@ -33,13 +36,13 @@ Print the text below to the user exactly as written. Do not run any tools and do
 - Optional: add --price-ratio <R> (your own assumption of how many times pricier the main model is) for a tentative upper-bound estimate. In our one early test that method said 42% where the measured saving was 30% (that 30% did not replicate, so treat the estimate as unreliable).
 
 **/lean-token-setup:help**
-- Shows this page.
+- Shows this page and the installed version of lean-token-setup (0.11.2 and later; untested: if the version cannot be read it says so instead of guessing).
 
 ## What to use when
 Measured by us (small samples, one repo per test, one machine; numbers in benchmark/RESULTS.md):
 - **You want to search or summarize many folders or files:** say "Use the Explore agent, one per folder, in parallel ...". With the project Explore agent this was cheaper in every test (for example USD 0.65 vs USD 3.35 on a 20-folder fan-out). If you do not name it, Claude usually does not delegate and nothing changes.
 - **You have many large plugins enabled:** run /lean-token-setup:lean-plugins and disable the ones this project does not need. Seven large plugins cost about 21% more on a trivial prompt. Small plugins save little.
-- **Delegation lines in the CLAUDE.md block (0.10.0, untested preference, not a measured saving):** Claude is told to use Haiku agents for read-only work, Sonnet agents for edits and test runs, keep the main chat short and answer briefly. Delete those lines between the markers to opt out.
+- **Delegation lines in the CLAUDE.md block (0.10.0, untested preference, not a measured saving):** Claude is told to use Haiku agents for read-only work, the `Editor` agent (Sonnet, 0.11.0, untested) for edits and test runs, keep the main chat short and answer briefly. Delete those lines between the markers to opt out.
 - **A small edit, a review, or a quick question (measured):** just ask in the main chat if you removed those lines. Our worker and reviewer agents cost more and were not better, so they are off by default.
 - **Check what happened:** /lean-token-usage:usage shows tokens per model; Claude Code's built-in /usage shows cost and plan limits.
 

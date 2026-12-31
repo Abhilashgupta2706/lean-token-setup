@@ -45,7 +45,7 @@ Not honestly. "Saved" means the difference from the same work run without the pl
 In an earlier test of the older `explorer` agent it was used in 2 of 3 unprompted runs and 3 of 3 when named. In a later test of the `Explore` override (60 runs on a public repo, prompts that named no agent, Sonnet and Opus) no run delegated to any subagent, with or without the override. So the override can only save money when Claude actually delegates; naming it in your request is how you make that happen. The delegation template and `CLAUDE.md` template say to name it.
 
 **What does `/lean-token-setup:help` do?**
-Prints what each command does and how to check it. It is marked so its description does not load into context (the plugin inspector estimated about 20 tokens always-on for it).
+Prints what each command does and how to check it, and (0.11.2 and later) the installed version of `lean-token-setup`, read from the plugin's own `plugin.json` rather than hardcoded. If it cannot read the file it says the version is unknown; use `claude plugin list` then. This reading path is untested. Because it now reads one file, its description is still not loaded into context but running it uses one small tool call. It is marked so its description does not load into context (the plugin inspector estimated about 20 tokens always-on for it).
 
 **Will cheaper subagent models make results worse?**
 Possibly, for work that needs real reasoning (hard debugging, architecture). Haiku and Sonnet suit searching and mechanical edits. Switch an agent's `model` to `opus` or `inherit` if quality drops. The older read-only `explorer` had no `ls` (only Read, Grep, Glob), and in one real run it listed only 3 of a repo's top-level folders because Glob output is capped; the `Explore` agent now includes Bash for that. Use it for targeted lookups, and check any answer that claims to be a complete listing.
@@ -64,6 +64,12 @@ It is MIT-licensed; keep the license notice. This project is unofficial and not 
 
 **How do I report a problem or share results?**
 Open an issue (there are forms for a bug report and for a benchmark report) or a pull request. Benchmark results with your Claude Code version, main model and repo size are especially welcome, including results where nothing changed. Remove private names, paths and secrets first (see `benchmark/README.md` and `CONTRIBUTING.md`).
+
+**How do I see which version I have?**
+Run `/lean-token-setup:help` (0.11.2 and later) or `claude plugin list` in a terminal. The README version badge shows the latest released version, not yours.
+
+**What is the `Editor` agent and why is it capital?**
+Setup (0.11.0 and later) writes `.claude/agents/Editor.md`, a Sonnet agent for bounded edits that the CLAUDE.md block names. It is untested and not a measured saving: our similar `worker` cost about 30% more. Claude Code only requires a unique agent name; the capital E (0.11.1) is for consistency with `Explore`, which must be capital because it overrides the built-in agent. To opt out, delete the file and the edit line in the block. From 0.11.0 with `editor.md`, `/lean-token-setup:update` offers the rename.
 
 **How do I update the plugin?**
 Run `/lean-token-setup:update` (or, in any terminal, `claude plugin marketplace update lean-token-tools` and `claude plugin update lean-token-setup@lean-token-tools`), then `/reload-plugins`. An update runs new code from the author, so read the CHANGELOG first. The skill also offers to remove files that version 0.8.0 created and later versions no longer need.

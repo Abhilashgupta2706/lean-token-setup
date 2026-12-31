@@ -1,11 +1,11 @@
 # lean-token-setup (plugin)
 
-Unofficial community plugin for Claude Code that helps cut token use. It adds three commands:
+Unofficial community plugin for Claude Code that helps cut token use. It adds four commands:
 
 - `/lean-token-setup:lean-token-setup` audits `CLAUDE.md`, adds a project `Explore` agent on Haiku with a turn cap (it replaces the built-in Explore in that project). It also adds an untested Sonnet `Editor` agent (never overwritten). The env var, `worker` and `reviewer` are optional extras, off by default. Optionally, and only after you say yes, it also adds a short delegation rule to your user-level `~/.claude/CLAUDE.md` telling Claude to name the `Explore` agent for read-heavy work.
 - `/lean-token-setup:update` updates the plugins (asks first) and offers to remove leftovers from version 0.8.0, one item at a time.
 - `/lean-token-setup:lean-plugins` lists installed plugins with their token cost and disables the ones you approve for the current project only.
-- `/lean-token-setup:help` explains every command.
+- `/lean-token-setup:help` explains every command and shows the installed plugin version (untested).
 
 The plugin contains only skills: no scripts, hooks or MCP servers. The skills tell Claude to read and, after your approval, edit files in your project (and, for the optional global rule, in `~/.claude/`) and run `claude plugin` commands. It collects no data; see [PRIVACY.md](https://github.com/Abhilashgupta2706/lean-token-setup/blob/main/PRIVACY.md).
 
