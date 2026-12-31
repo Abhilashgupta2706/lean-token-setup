@@ -24,7 +24,7 @@ Slash commands are run by the user, not by you. Ask them to run `/context` in a 
 
 ## Step 1b: The project CLAUDE.md token-habits block (always offer this)
 Write money amounts in this block as `USD 0.65`, never with a dollar sign directly before a digit: Claude Code treats a dollar sign plus a number in a skill as a placeholder for the words typed after the command, which corrupted the text in testing.
-CLAUDE.md is the file Claude reads every session, so the plugin puts its short guidance there. The block below is under 16 lines. Most lines say measured or Anthropic's advice; the delegation and short-reply lines are the owner's stated preference and are labeled as not a measured saving (our tests found worker agents cost more on small edits and no routing rule saved money, so say that plainly to the user). Respect Step -1 first (home directory).
+CLAUDE.md is the file Claude reads every session, so the plugin puts its short guidance there. The block below is under 16 lines. Most lines say measured or Anthropic's advice; the delegation and short-reply lines are the owner's stated preference and are labeled as not a measured saving (our tests found worker agents (the same idea as `editor`) cost more on small edits and no routing rule saved money, so say that plainly to the user). Respect Step -1 first (home directory).
 1. Look for `./CLAUDE.md` and `./.claude/CLAUDE.md` (use whichever exists; if both exist, ask which one).
 2. If the file already contains `<!-- lean-token-setup:project:start -->`: replace only the text between the start and end markers with the current block, and tell the user (a re-run updates the block and nothing else).
 3. If no CLAUDE.md exists: create `./CLAUDE.md` containing the block, then a `# Project facts` heading with the stack, run/test/build commands and key paths ONLY if you can read them from the repo (package.json, README, Makefile); never invent them, and mark unknown lines `<fill in>`. Tell the user what you created.
@@ -36,7 +36,7 @@ CLAUDE.md is the file Claude reads every session, so the plugin puts its short g
 - Main thread: keep it for thinking, on the model you selected. Sonnet at the default effort is enough for routine work (measured: an Opus main thread cost 1.7 to 2.6 times as much for the same results); use /model opus for hard design or reasoning.
 - Reading or searching many files or folders: use the Explore agent by name, one per folder, in parallel. Measured: this was the one big saving (for example USD 0.65 vs USD 3.35 on 20 folders).
 - Delegation (your preference, not a measured saving): read-only work (reading or searching files and code, fetching web pages, inspecting a database or logs) goes to Haiku agents: the Explore agent for files and code, an agent with model haiku for the rest. Use several agents in parallel when the work splits.
-- Any edit or other change, and its test run, goes to a Sonnet agent. The main thread only thinks, plans and decides; it does not edit files or run long checks.
+- Any edit or other change, and its test run, goes to the `editor` agent (Sonnet), named in the prompt, with exact files and a check command. The main thread only thinks, plans and decides; it verifies the result (git diff, re-run the check) and does not edit files or run long checks.
 - Each agent returns a short report (paths, line numbers, result), never raw output. Keep the main chat small.
 - Replies: short by default, one-line progress notes, no recap of steps. Write a long answer only when the task needs one.
 - Effort: low showed no clear saving in our tests. Avoid max and xhigh for routine work (Anthropic's advice that max can overthink; we did not measure xhigh).
@@ -109,6 +109,22 @@ maxTurns: 12
 Find what the brief asks. Return file paths, line numbers and a short summary. Do not edit. Stop when you have the answer.
 ```
 Tell the user this changes every exploration in this project to Haiku. In a test where the prompt named Explore (n=3) Haiku ran and the run was cheaper, but that drop was not explained; in 60 runs where the prompt did not name an agent nothing was delegated and costs did not change. It can only save money when Claude actually delegates. `omitClaudeMd` needs Claude Code 2.1.271 or later; unknown frontmatter fields are silently ignored on older versions, so check `claude --version`. Bash is included so it can use `ls`; remove it from `tools` if the user wants it strictly read-only. If a project already has `.claude/agents/explorer.md` from an older version, leave it unchanged.
+
+## Step 4a: Create the `editor` agent in `.claude/agents/` (skip if `editor.md` already exists; never overwrite)
+The CLAUDE.md block names an `editor` agent for edits, so create it the same way as `Explore`. Copy in `templates/agents/editor.md`.
+
+`editor.md`
+```
+---
+name: editor
+description: Carries out a clear, bounded editing brief: edits, renames, boilerplate, or running one stated check. Use when the parent gives exact files and the expected result. Not for design decisions or ambiguous work.
+tools: Read, Edit, Write, Grep, Glob, Bash
+model: sonnet
+maxTurns: 25
+---
+Do exactly what the brief says, nothing more. Run the stated check and paste its raw output. If blocked or the brief is ambiguous, stop before editing and report instead of guessing. Report: files changed, check output, anything left undone. Keep it short.
+```
+Tell the user plainly: this is UNTESTED. A near-identical `worker` agent on Sonnet cost about 30% MORE than doing the edit in the main thread on 8-file and 40-file edits, with no gain in correctness (benchmark/RESULTS.md), and Claude only delegated in our tests when an agent was named. `editor` is here because the owner prefers edits on Sonnet; it is not a measured saving. It has Write and Bash, so it can change or delete any file the session can; it keeps the project CLAUDE.md rules (no `omitClaudeMd`), and the main thread should check `git diff` and re-run the check, because an agent can report a pass it did not run. Opt out: delete `.claude/agents/editor.md` and the edit line in the CLAUDE.md block.
 
 ## Step 4b: Optional agents `worker` and `reviewer` (OFF by default; create only if the user asks)
 In three tests each (8 and 40 file edits; 3 and 8 planted bugs) they cost more than doing the work in the main thread and did not do it better, so they are no longer created by default. Copies are in `templates/optional/agents/`.
