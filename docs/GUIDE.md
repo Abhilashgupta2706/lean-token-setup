@@ -37,7 +37,7 @@ In the project, run `/lean-token-setup:lean-token-setup`. It will:
 - back up anything it will change (`.bak`);
 - show a keep / drop / move list and **wait for your yes**;
 - leave a short `CLAUDE.md` (about 50 lines or fewer) alone, or rewrite a long one after your yes (the working rules are offered as optional);
-- add an `Explore` agent (Haiku, overrides the built-in in this project) with a turn cap (the env var, `worker` and `reviewer` are optional extras, off by default);
+- add an `Explore` agent (Haiku, overrides the built-in in this project) with a turn cap, and an `editor` agent (Sonnet, untested, never overwritten) (the env var, `worker` and `reviewer` are optional extras, off by default);
 - report other always-on overhead (plugins, MCP servers, skills) without changing it.
 
 It is safe to re-run. If everything is already in place it changes nothing.
@@ -108,6 +108,7 @@ Measured here (small samples, one repo, one machine; see `benchmark/RESULTS.md`)
 - **Searching or summarizing many folders or files:** say "Use the Explore agent, one per folder, in parallel ...". With the project `Explore` override this was cheaper in every run (about 2x with a light config, 4x with a heavy global setup). If you do not name it, Claude often does not delegate and nothing changes.
 - **Many large plugins enabled:** run `/lean-token-setup:lean-plugins` and disable the ones this project does not need. Disabling seven large plugins cut a trivial prompt's cost about 21%. Small plugins save little.
 - **Delegation preference (0.10.0, untested):** the CLAUDE.md block tells Claude to send read-only work to Haiku agents, every edit and its test run to Sonnet agents, keep the main thread for thinking, and answer briefly. This is the owner's preference, not a measured saving: our tests found `worker` agents cost more on small edits. Delete those lines between the markers if you prefer the measured behavior.
+- **`editor` agent (0.11.0, untested):** `.claude/agents/editor.md`, Sonnet, for bounded edits with a stated check. Ask for it by name with exact files and a check command, then check `git diff` yourself. It has Write and Bash. To measure: run the same 5 edit tasks with and without it, compare `/lean-token-usage:usage` totals and pass/fail. Opt out: delete the file and the edit line in the block.
 - **Mechanical edits or reviews (measured):** without the preference above, do them in the main thread. Our `worker` and `reviewer` agents cost more and were not better in three tests each, so they are no longer set up by default.
 - **Check what you spent:** `/lean-token-usage:usage` for tokens per model, and Claude Code's built-in `/usage` for cost and plan limits.
 
