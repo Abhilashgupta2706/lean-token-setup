@@ -116,6 +116,8 @@ Advice from Anthropic's docs that we did not measure: `/clear` between unrelated
 
 
 ## Updating
+To see which version you have installed, run `/lean-token-setup:help` (0.11.2 and later; it reads the plugin's own `plugin.json`, and says so if it cannot) or `claude plugin list` in a terminal, which also shows `lean-token-usage`.
+
 Run `/lean-token-setup:update`. It refreshes the marketplace, shows installed versions, updates only what you approve, and then offers to remove leftovers from version 0.8.0 (worker, reviewer, the subagent env var, the old global `explorer` rule), asking before each. Then run `/reload-plugins` or restart. Manual equivalent, in PowerShell, cmd, bash or zsh (same syntax everywhere):
 
 ```
