@@ -1,5 +1,5 @@
 ---
-name: editor
+name: Editor
 description: Carries out a clear, bounded editing brief: edits, renames, boilerplate, or running one stated check. Use when the parent gives exact files and the expected result. Not for design decisions or ambiguous work.
 tools: Read, Edit, Write, Grep, Glob, Bash
 model: sonnet
